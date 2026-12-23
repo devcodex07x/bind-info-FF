@@ -5,9 +5,23 @@ for the original `BIND-INFO-FF` CLI, controlled in real time from the admin pane
 
 Developer: **Dev CODEX** · Telegram: **[@CODEXX01](https://t.me/CODEXX01)**
 
-All **12 menu functions** from `main.py` are available in the browser, backed by the
-same engine — `main.py` itself is **never modified**; the web layer imports and reuses
-its crypto, protobuf and login helpers.
+<!-- one-click deploy buttons -->
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/devcodex07x/bind-info-FF)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template?template=https://github.com/devcodex07x/bind-info-FF)
+[![Deploy to Koyeb](https://www.koyeb.com/static/images/deploy/button.svg)](https://app.koyeb.com/deploy?type=git&repository=github.com/devcodex07x/bind-info-FF&branch=master&name=dc-bind-tool&builder=buildpack&run_command=gunicorn+app:app+--workers+1+--threads+8+--timeout+120+--bind+0.0.0.0:$PORT)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/devcodex07x/bind-info-FF)
+
+[![Download Android APK](https://img.shields.io/badge/Download-Android%20APK%20(v1.0.0)-7c5cff?style=for-the-badge&logo=android&logoColor=white)](https://github.com/devcodex07x/bind-info-FF/releases/latest)
+[![GitHub Release](https://img.shields.io/github/v/release/devcodex07x/bind-info-FF?style=for-the-badge&logo=github)](https://github.com/devcodex07x/bind-info-FF/releases/latest)
+
+> **One-click deploy:** Render (Blueprint, `render.yaml`), Railway (`Procfile`), Koyeb
+> (buildpack) and Vercel buttons are above. After the first deploy, open `/admin` and
+> log in with the `ADMIN_USER` / `ADMIN_PASS` you set in the platform's environment
+> variables (see the deploy steps below).
+
+All **12 menu functions** from `main.py` are available in the browser and in the
+native Android app, backed by the same engine — `main.py` itself is **never modified**;
+the web layer imports and reuses its crypto, protobuf and login helpers.
 
 ---
 
@@ -64,6 +78,7 @@ Open **`/admin`** (the link only appears in the navbar after you sign in).
 | Tools | enable / disable any of the 12 functions (disabled = hidden from the rail **and** API returns 403) |
 | Security | API mode (open / same-origin / strict), rate limit, extra allowed origins, danger-zone reset |
 | Maintenance | global 503 switch + visitor message, owner block and live counters toggles |
+| App control | **app lock** (mirrors maintenance — website 503 + animated lock screen in the app), **online update** (version, APK URL, message, force) pushed to the Android app in real time |
 | Account | change the admin password (written straight into `.env`), extend session |
 | Logs | live request table — time, path, status, ms, tool, IP |
 
@@ -121,6 +136,49 @@ gunicorn app:app --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT
 > The workload is I/O bound (waiting on Garena), so `--threads 8` gives plenty of
 > concurrency. If you raise `--workers`, those numbers become per-worker and the
 > admin log only shows the worker that served the request.
+
+## Deploy · Koyeb
+
+1. Click the **Deploy to Koyeb** button at the top of this page (it prefills the
+   repository, branch and buildpack builder).
+2. Builder: **Buildpack** · Run command:
+   `gunicorn app:app --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT`
+3. Add environment variables `ADMIN_USER`, `ADMIN_PASS`, `SECRET_KEY` (optional:
+   `SITE_URL`) — set the service port to `8000` (or match `$PORT`).
+4. Open the Koyeb URL + `/admin` and log in.
+
+## Deploy · Vercel
+
+1. Click the **Deploy with Vercel** button at the top of this page and pick the repo.
+2. Add environment variables `ADMIN_USER`, `ADMIN_PASS`, `SECRET_KEY`.
+3. Open `https://<your-project>.vercel.app/admin`.
+
+> Vercel runs serverless functions on a read-only filesystem, so admin edits that
+> must be written back to `config.json` (theme, branding, maintenance lock) are not
+> persisted there. For the full live admin panel + app control use **Render**,
+> **Railway** or **Koyeb** — all three keep a normal writable app folder.
+
+---
+
+## Android app (native · no WebView)
+
+* Source code: [`app/`](app/) (Flutter).
+* Download the latest APK from **[Releases](https://github.com/devcodex07x/bind-info-FF/releases/latest)**.
+* Server URL is baked into `app/lib/core/server_config.dart` (`kServerUrl`) — the
+  app auto-connects on launch, nothing to paste in Settings.
+* **Admin → App control** drives the app in real time (5s poll on `/api/app-config`):
+  * **Online update** — animated update dialog (version, APK URL, message, force).
+  * **App lock** — maintenance switch shows an animated lock screen in the app
+    (and returns 503 on the website).
+  * **Disabled tools** — locked tools appear greyed with a lock icon.
+  * **Branding** — tool name, developer and Telegram update live in the app.
+* Rebuild the APK:
+
+```bash
+cd app
+flutter pub get
+flutter build apk --debug
+```
 
 ---
 
