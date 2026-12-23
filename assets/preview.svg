@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580" fill="none" role="img" aria-label="DC BIND TOOL website and Android app preview">
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1200" y2="580" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#060816"/>
+      <stop offset="1" stop-color="#0b1026"/>
+    </linearGradient>
+    <linearGradient id="pcard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.025"/>
+    </linearGradient>
+    <linearGradient id="pbrand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5ef2ff"/>
+      <stop offset="0.5" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#ff5cf0"/>
+    </linearGradient>
+    <linearGradient id="pbtn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5ef2ff"/>
+      <stop offset="1" stop-color="#7c5cff"/>
+    </linearGradient>
+    <radialGradient id="pglow1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5ef2ff" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#5ef2ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pglow2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7c5cff" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pglow3" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3dffb5" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#3dffb5" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="pblur" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+    <filter id="pshadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <clipPath id="browserClip"><rect x="50" y="66" width="700" height="440" rx="20"/></clipPath>
+    <clipPath id="phoneClip"><rect x="836" y="84" width="272" height="460" rx="34"/></clipPath>
+    <style>
+      .pt { font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; }
+      .float { animation: pfloat 6s ease-in-out infinite; }
+      .float2 { animation: pfloat 7.5s ease-in-out 0.8s infinite; }
+      .scan { animation: scan 4.5s ease-in-out infinite; }
+      .bar1 { animation: bar 2.6s ease-in-out infinite; transform-origin: 272px 388px; }
+      .bar2 { animation: bar 2.6s ease-in-out 0.3s infinite; transform-origin: 322px 388px; }
+      .bar3 { animation: bar 2.6s ease-in-out 0.6s infinite; transform-origin: 372px 388px; }
+      .bar4 { animation: bar 2.6s ease-in-out 0.9s infinite; transform-origin: 422px 388px; }
+      .bar5 { animation: bar 2.6s ease-in-out 1.2s infinite; transform-origin: 472px 388px; }
+      .live { animation: live 1.6s ease-in-out infinite; }
+      .glow { animation: glowp 4s ease-in-out infinite; }
+      @keyframes pfloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+      @keyframes scan { 0%,100% { transform: translateX(0); opacity: 0.25; } 50% { transform: translateX(540px); opacity: 0.8; } }
+      @keyframes bar { 0%,100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
+      @keyframes live { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+      @keyframes glowp { 0%,100% { opacity: 0.45; } 50% { opacity: 0.85; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="580" rx="26" fill="url(#pbg)"/>
+  <g filter="url(#pblur)">
+    <circle class="glow" cx="220" cy="140" r="180" fill="url(#pglow1)"/>
+    <circle cx="900" cy="180" r="210" fill="url(#pglow2)"/>
+    <circle cx="560" cy="520" r="170" fill="url(#pglow1)"/>
+    <circle class="float2" cx="1020" cy="500" r="130" fill="url(#pglow3)"/>
+  </g>
+
+  <text x="600" y="38" text-anchor="middle" class="pt" font-size="17" font-weight="800" fill="#98a1c7" letter-spacing="4">ONE CONTROL PANEL · TWO SURFACES</text>
+
+  <!-- ======================= WEB BROWSER ======================= -->
+  <g class="float" filter="url(#pshadow)">
+    <rect x="50" y="66" width="700" height="440" rx="20" fill="#0a0e20" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+    <g clip-path="url(#browserClip)">
+      <!-- top bar -->
+      <rect x="50" y="66" width="700" height="44" fill="#0d1228"/>
+      <circle cx="78" cy="88" r="5.5" fill="#ff5c7a"/>
+      <circle cx="96" cy="88" r="5.5" fill="#ffc857"/>
+      <circle cx="114" cy="88" r="5.5" fill="#3dffb5"/>
+      <rect x="150" y="76" width="330" height="24" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.08"/>
+      <text x="170" y="92" class="pt" font-size="11" fill="#98a1c7">https://dc-bind-tool.example</text>
+      <!-- moving scan highlight -->
+      <rect class="scan" x="70" y="112" width="90" height="390" fill="#5ef2ff" opacity="0.06" transform="skewX(-18)"/>
+
+      <!-- nav -->
+      <rect x="80" y="128" width="26" height="26" rx="8" fill="url(#pbrand)"/>
+      <text x="93" y="146" text-anchor="middle" class="pt" font-size="11" font-weight="800" fill="#ffffff">DC</text>
+      <text x="116" y="146" class="pt" font-size="13" font-weight="800" fill="#eef1ff">DC BIND TOOL</text>
+      <rect x="560" y="128" width="66" height="26" rx="13" fill="#ffffff" fill-opacity="0.06"/>
+      <text x="593" y="145" text-anchor="middle" class="pt" font-size="10.5" fill="#98a1c7">Home</text>
+      <rect x="634" y="128" width="84" height="26" rx="13" fill="url(#pbtn)" fill-opacity="0.9"/>
+      <text x="676" y="145" text-anchor="middle" class="pt" font-size="10.5" font-weight="700" fill="#060912">Open Tools</text>
+
+      <!-- hero text -->
+      <text x="84" y="214" class="pt" font-size="11" font-weight="700" fill="#5ef2ff" letter-spacing="2.4">PREMIUM GARENA TOOLKIT</text>
+      <text x="84" y="252" class="pt" font-size="32" font-weight="800" fill="#eef1ff">Manage your bind &amp;</text>
+      <text x="84" y="290" class="pt" font-size="32" font-weight="800" fill="url(#pbrand)">security layer</text>
+      <text x="84" y="318" class="pt" font-size="12.5" fill="#98a1c7">12 guided tools · real-time results · secure client-side handling</text>
+      <rect x="84" y="338" width="128" height="36" rx="18" fill="url(#pbtn)"/>
+      <text x="148" y="361" text-anchor="middle" class="pt" font-size="12.5" font-weight="800" fill="#060912">Explore Tools</text>
+      <rect x="224" y="338" width="124" height="36" rx="18" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.14"/>
+      <text x="286" y="361" text-anchor="middle" class="pt" font-size="12.5" font-weight="600" fill="#eef1ff">Live Status</text>
+
+      <!-- right glass card -->
+      <rect x="500" y="176" width="218" height="160" rx="20" fill="url(#pcard)" stroke="#ffffff" stroke-opacity="0.14"/>
+      <circle cx="536" cy="212" r="16" fill="#3dffb5" fill-opacity="0.14" stroke="#3dffb5" stroke-opacity="0.5"/>
+      <circle class="live" cx="536" cy="212" r="6" fill="#3dffb5"/>
+      <text x="562" y="210" class="pt" font-size="12" font-weight="700" fill="#eef1ff">System operational</text>
+      <text x="562" y="226" class="pt" font-size="10.5" fill="#98a1c7">live · 24 ms latency</text>
+      <line x1="520" y1="246" x2="698" y2="246" stroke="#ffffff" stroke-opacity="0.08"/>
+      <text x="520" y="276" class="pt" font-size="22" font-weight="800" fill="#5ef2ff">12</text>
+      <text x="520" y="294" class="pt" font-size="10.5" fill="#98a1c7">tools online</text>
+      <text x="612" y="276" class="pt" font-size="22" font-weight="800" fill="#3dffb5">99.9%</text>
+      <text x="612" y="294" class="pt" font-size="10.5" fill="#98a1c7">uptime</text>
+      <text x="520" y="322" class="pt" font-size="10.5" fill="#98a1c7">Admin-controlled branding</text>
+
+      <!-- bottom glass feature cards -->
+      <rect x="84" y="404" width="150" height="76" rx="16" fill="url(#pcard)" stroke="#ffffff" stroke-opacity="0.12"/>
+      <circle cx="106" cy="426" r="9" fill="#5ef2ff" fill-opacity="0.2"/>
+      <text x="124" y="430" class="pt" font-size="11" font-weight="700" fill="#eef1ff">Bind Info</text>
+      <text x="98" y="456" class="pt" font-size="10" fill="#98a1c7">Instant account data</text>
+
+      <rect x="246" y="404" width="150" height="76" rx="16" fill="url(#pcard)" stroke="#ffffff" stroke-opacity="0.12"/>
+      <circle cx="268" cy="426" r="9" fill="#7c5cff" fill-opacity="0.25"/>
+      <text x="286" y="430" class="pt" font-size="11" font-weight="700" fill="#eef1ff">Bind Email</text>
+      <text x="260" y="456" class="pt" font-size="10" fill="#98a1c7">OTP verified flow</text>
+
+      <rect x="408" y="404" width="150" height="76" rx="16" fill="url(#pcard)" stroke="#ffffff" stroke-opacity="0.12"/>
+      <circle cx="430" cy="426" r="9" fill="#ff5cf0" fill-opacity="0.22"/>
+      <text x="448" y="430" class="pt" font-size="11" font-weight="700" fill="#eef1ff">Security</text>
+      <text x="422" y="456" class="pt" font-size="10" fill="#98a1c7">Email · Ban · Cancel</text>
+
+      <rect x="570" y="404" width="150" height="76" rx="16" fill="url(#pcard)" stroke="#5ef2ff" stroke-opacity="0.35"/>
+      <circle cx="592" cy="426" r="9" fill="#3dffb5" fill-opacity="0.22"/>
+      <text x="610" y="430" class="pt" font-size="11" font-weight="700" fill="#eef1ff">App Config</text>
+      <text x="584" y="456" class="pt" font-size="10" fill="#98a1c7">Real-time control API</text>
+    </g>
+  </g>
+
+  <!-- ======================= PHONE APP ======================= -->
+  <g class="float2" filter="url(#pshadow)">
+    <!-- phone body -->
+    <rect x="826" y="74" width="292" height="480" rx="42" fill="#080b18" stroke="url(#pbrand)" stroke-width="2.4"/>
+    <rect x="836" y="84" width="272" height="460" rx="34" fill="#0a0e20"/>
+    <rect x="944" y="94" width="56" height="14" rx="7" fill="#05060f"/>
+
+    <!-- app header -->
+    <text x="856" y="140" class="pt" font-size="10" font-weight="700" fill="#5ef2ff" letter-spacing="1.6">DC BIND TOOL</text>
+    <text x="856" y="164" class="pt" font-size="17" font-weight="800" fill="#eef1ff">Account toolkit</text>
+    <rect x="1022" y="126" width="70" height="24" rx="12" fill="#3dffb5" fill-opacity="0.12" stroke="#3dffb5" stroke-opacity="0.4"/>
+    <circle class="live" cx="1036" cy="138" r="3.5" fill="#3dffb5"/>
+    <text x="1046" y="142" class="pt" font-size="9" font-weight="700" fill="#3dffb5">LIVE</text>
+
+    <!-- server chip -->
+    <rect x="856" y="180" width="232" height="34" rx="12" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.08"/>
+    <circle class="live" cx="874" cy="197" r="4" fill="#5ef2ff"/>
+    <text x="886" y="201" class="pt" font-size="10" fill="#98a1c7">auto-connected · server built-in</text>
+
+    <!-- update dialog card -->
+    <g class="float">
+      <rect x="856" y="226" width="232" height="122" rx="18" fill="#111634" stroke="#7c5cff" stroke-opacity="0.6"/>
+      <rect x="872" y="242" width="34" height="34" rx="11" fill="url(#pbtn)"/>
+      <path d="M889 267v-12M883 257l6-6 6 6" stroke="#060912" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="916" y="256" class="pt" font-size="12.5" font-weight="800" fill="#eef1ff">Update available</text>
+      <text x="916" y="271" class="pt" font-size="9.5" fill="#98a1c7">v1.0.0 → v1.0.1</text>
+      <text x="872" y="300" class="pt" font-size="9.5" fill="#98a1c7">• Faster tools  • Bug fixes</text>
+      <rect x="872" y="314" width="200" height="24" rx="12" fill="url(#pbtn)"/>
+      <text x="972" y="330" text-anchor="middle" class="pt" font-size="10.5" font-weight="800" fill="#060912">Download update</text>
+    </g>
+
+    <!-- lock card -->
+    <g class="float2">
+      <rect x="856" y="360" width="232" height="92" rx="18" fill="#0f1430" stroke="#ffc857" stroke-opacity="0.45"/>
+      <circle cx="890" cy="406" r="18" fill="#ffc857" fill-opacity="0.14" stroke="#ffc857" stroke-opacity="0.5"/>
+      <rect x="884" y="404" width="12" height="10" rx="2" fill="#ffc857"/>
+      <path d="M886 404v-3a4 4 0 018 0v3" stroke="#ffc857" stroke-width="1.8" fill="none"/>
+      <text x="920" y="402" class="pt" font-size="12" font-weight="800" fill="#eef1ff">Maintenance lock</text>
+      <text x="920" y="418" class="pt" font-size="9.5" fill="#98a1c7">Animated lock screen —</text>
+      <text x="920" y="432" class="pt" font-size="9.5" fill="#98a1c7">unlocks automatically</text>
+    </g>
+
+    <!-- bottom dock -->
+    <rect x="856" y="466" width="232" height="48" rx="20" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.1"/>
+    <circle cx="892" cy="490" r="14" fill="#5ef2ff" fill-opacity="0.16"/>
+    <path d="M886 490l5 5 8-9" stroke="#5ef2ff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="938" cy="490" r="5" fill="#5c6480"/>
+    <circle cx="974" cy="490" r="5" fill="#5c6480"/>
+    <circle cx="1010" cy="490" r="5" fill="#5c6480"/>
+    <circle cx="1046" cy="490" r="5" fill="#5c6480"/>
+  </g>
+
+  <!-- caption pills -->
+  <rect x="50" y="528" width="196" height="30" rx="15" fill="#5ef2ff" fill-opacity="0.10" stroke="#5ef2ff" stroke-opacity="0.35"/>
+  <text x="148" y="548" text-anchor="middle" class="pt" font-size="11" font-weight="700" fill="#5ef2ff">GLASSMORPHISM WEBSITE</text>
+  <rect x="260" y="528" width="220" height="30" rx="15" fill="#7c5cff" fill-opacity="0.10" stroke="#7c5cff" stroke-opacity="0.4"/>
+  <text x="370" y="548" text-anchor="middle" class="pt" font-size="11" font-weight="700" fill="#a48bff">FLUTTER ANDROID · NO WEBVIEW</text>
+  <rect x="826" y="528" width="292" height="30" rx="15" fill="#3dffb5" fill-opacity="0.10" stroke="#3dffb5" stroke-opacity="0.35"/>
+  <text x="972" y="548" text-anchor="middle" class="pt" font-size="11" font-weight="700" fill="#3dffb5">LIVE UPDATE · LOCK · BRANDING</text>
+</svg>
