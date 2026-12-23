@@ -1,0 +1,80 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'api_client.dart';
+
+/* ==========================================================================
+   app state — server url (build default → saved value) + navigation
+   ========================================================================== */
+
+class App {
+  App._();
+
+  /// bake the live URL into the binary at build time:
+  ///   flutter build apk --dart-define=SERVER=https://your-site.up.railway.app
+  static const String buildServer =
+      String.fromEnvironment('SERVER', defaultValue: '');
+
+  static const String appVersion = '1.0.0';
+  static const String packageName = 'com.devcodex.bindinfo';
+
+  static late ApiClient api;
+  static String server = '';
+  static SharedPreferences? prefs;
+
+  static bool get hasServer => server.isNotEmpty;
+
+  static Future<void> load() async {
+    prefs = await SharedPreferences.getInstance();
+    var saved = prefs?.getString('server_url') ?? '';
+    if (saved.trim().isEmpty) saved = buildServer;
+    server = normalise(saved);
+    api = ApiClient(server);
+  }
+
+  static Future<void> setServer(String url) async {
+    server = normalise(url);
+    api = ApiClient(server);
+    await prefs?.setString('server_url', server);
+  }
+
+  static Future<void> clearServer() async {
+    server = normalise(buildServer);
+    api = ApiClient(server);
+    await prefs?.remove('server_url');
+  }
+
+  static String normalise(String u) {
+    var s = u.trim();
+    while (s.endsWith('/')) {
+      s = s.substring(0, s.length - 1);
+    }
+    return s;
+  }
+
+  /// human readable host for headers / cards
+  static String get hostLabel {
+    if (server.isEmpty) return 'No server configured';
+    try {
+      final uri = Uri.parse(server);
+      return uri.host + (uri.hasPort ? ':${uri.port}' : '');
+    } catch (_) {
+      return server;
+    }
+  }
+}
+
+/* --------------------------------------------------------------- navigation */
+
+class Nav {
+  Nav._();
+
+  static final ValueNotifier<int> tab = ValueNotifier<int>(0);
+  static final ValueNotifier<String?> pendingTool = ValueNotifier<String?>(null);
+
+  /// jump to a bottom-dock tab, optionally pre-selecting a tool
+  static void go(int index, [String? tool]) {
+    if (tool != null) pendingTool.value = tool;
+    tab.value = index;
+  }
+}

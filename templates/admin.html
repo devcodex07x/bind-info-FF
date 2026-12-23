@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+{% block page %}admin{% endblock %}
+{% block title %}Admin console — {{ cfg.tool_name }}{% endblock %}
+
+{% block content %}
+
+{# ============================================================ LOGIN #}
+{% if not logged_in %}
+<section class="admin-auth">
+  <div class="container">
+    <form class="glass auth-card reveal" method="post" action="/admin/login" autocomplete="off">
+      <span class="auth-mark"><svg class="ico"><use href="#ic-key"/></svg></span>
+      <span class="eyebrow"><svg class="ico"><use href="#ic-lock"/></svg> Restricted area</span>
+      <h1 class="page-title">Admin <span class="grad">console</span></h1>
+      <p class="page-sub">Authorised personnel only. Every attempt is logged and rate limited.</p>
+
+      {% if error %}<div class="alert alert-err"><svg class="ico"><use href="#ic-xcircle"/></svg><div><b>Denied</b>{{ error }}</div></div>{% endif %}
+
+      <div class="form-grid">
+        <div class="field full">
+          <label class="field-label" for="username">Username <span class="req">*</span></label>
+          <span class="input-wrap"><input class="input" id="username" name="username" type="text"
+                 value="{{ username }}" placeholder="admin" autocomplete="off" spellcheck="false" required></span>
+        </div>
+        <div class="field full">
+          <label class="field-label" for="password">Password <span class="req">*</span></label>
+          <span class="input-wrap has-side">
+            <input class="input" id="password" name="password" type="password"
+                   placeholder="••••••••" autocomplete="current-password" required>
+            <span class="input-side"><button type="button" class="icon-btn" data-reveal="password" title="Show / hide">
+              <svg class="ico"><use href="#ic-eye"/></svg></button></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">
+          <svg class="ico"><use href="#ic-arrow"/></svg> Sign in
+        </button>
+        <a class="btn btn-ghost" href="/"><svg class="ico"><use href="#ic-home"/></svg> Back to site</a>
+      </div>
+
+      <p class="auth-foot">Credentials are read from <code>.env</code> → <b>ADMIN_USER</b> / <b>ADMIN_PASS</b>.
+      {% if not env_ready %}<span class="warn-text">⚠ .env not found — a random password was generated for this run.</span>{% endif %}</p>
+    </form>
+  </div>
+</section>
+
+{# ============================================================ DASHBOARD #}
+{% else %}
+<section class="admin-shell container">
+  <input type="hidden" id="csrfToken" value="{{ csrf }}">
+
+
+  <header class="admin-head glass reveal">
+    <div class="ah-left">
+      <span class="ah-ico"><svg class="ico"><use href="#ic-sliders"/></svg></span>
+      <div>
+        <h1>Admin console</h1>
+        <p>Signed in as <b>{{ username }}</b> · full control over the deployment</p>
+      </div>
+    </div>
+    <div class="ah-right">
+      <span class="chip chip-live"><span class="live-dot"></span><span data-live-status>checking…</span></span>
+      <span class="chip"><svg class="ico"><use href="#ic-bolt"/></svg><b data-req-count>0</b>&nbsp;req</span>
+      <form method="post" action="/admin/logout" class="inline-form">
+        <button class="btn btn-ghost btn-sm" type="submit"><svg class="ico"><use href="#ic-logout"/></svg> Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <nav class="admin-tabs reveal" role="tablist">
+    <button class="atab is-active" data-tab="overview"><svg class="ico"><use href="#ic-activity"/></svg> Overview</button>
+    <button class="atab" data-tab="brand"><svg class="ico"><use href="#ic-star"/></svg> Branding</button>
+    <button class="atab" data-tab="theme"><svg class="ico"><use href="#ic-palette"/></svg> Appearance</button>
+    <button class="atab" data-tab="tools"><svg class="ico"><use href="#ic-tools"/></svg> Tools</button>
+    <button class="atab" data-tab="security"><svg class="ico"><use href="#ic-shield"/></svg> Security</button>
+    <button class="atab" data-tab="maint"><svg class="ico"><use href="#ic-wrench"/></svg> Maintenance</button>
+    <button class="atab" data-tab="account"><svg class="ico"><use href="#ic-key"/></svg> Account</button>
+    <button class="atab" data-tab="logs"><svg class="ico"><use href="#ic-terminal"/></svg> Logs</button>
+  </nav>
+
+  <div class="admin-grid">
+
+    {# ---------------------------------------------------- OVERVIEW #}
+    <section class="apanel is-active" data-panel="overview">
+      <div class="stat-row">
+        <div class="glass stat"><span class="s-ico cyan"><svg class="ico"><use href="#ic-clock"/></svg></span>
+          <div><small>Uptime</small><b id="stUptime">—</b></div></div>
+        <div class="glass stat"><span class="s-ico violet"><svg class="ico"><use href="#ic-bolt"/></svg></span>
+          <div><small>Requests</small><b id="stReq">—</b></div></div>
+        <div class="glass stat"><span class="s-ico ok"><svg class="ico"><use href="#ic-database"/></svg></span>
+          <div><small>API calls</small><b id="stApi">—</b></div></div>
+        <div class="glass stat"><span class="s-ico magenta"><svg class="ico"><use href="#ic-xcircle"/></svg></span>
+          <div><small>Errors</small><b id="stErr">—</b></div></div>
+      </div>
+
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-tools"/></svg> Tool usage</h3>
+        <div id="stTools" class="usage-list"><p class="muted">Loading…</p></div>
+      </div>
+
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-shield"/></svg> Runtime summary</h3>
+        <div class="kv-grid" id="stSummary"></div>
+      </div>
+    </section>
+
+    {# ---------------------------------------------------- BRANDING #}
+    <section class="apanel" data-panel="brand">
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-star"/></svg> Identity</h3>
+        <div class="form-grid">
+          <div class="field"><label class="field-label" for="c_brand">Brand mark</label>
+            <input class="input" id="c_brand" data-cfg="brand" value="{{ cfg.brand }}"></div>
+          <div class="field"><label class="field-label" for="c_brand_sub">Brand sub-title</label>
+            <input class="input" id="c_brand_sub" data-cfg="brand_sub" value="{{ cfg.brand_sub }}"></div>
+          <div class="field full"><label class="field-label" for="c_tool_name">Site title</label>
+            <input class="input" id="c_tool_name" data-cfg="tool_name" value="{{ cfg.tool_name }}"></div>
+          <div class="field full"><label class="field-label" for="c_tagline">Tagline</label>
+            <textarea class="input" id="c_tagline" data-cfg="tagline" rows="2">{{ cfg.tagline }}</textarea></div>
+          <div class="field full"><label class="field-label" for="c_hero_title">Hero headline</label>
+            <input class="input" id="c_hero_title" data-cfg="hero_title" value="{{ cfg.hero_title }}"></div>
+        </div>
+      </div>
+
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-user"/></svg> Developer / owner</h3>
+        <div class="form-grid">
+          <div class="field"><label class="field-label" for="c_developer">Developer name</label>
+            <input class="input" id="c_developer" data-cfg="developer" value="{{ cfg.developer }}"></div>
+          <div class="field"><label class="field-label" for="c_telegram_label">Telegram label</label>
+            <input class="input" id="c_telegram_label" data-cfg="telegram_label" value="{{ cfg.telegram_label }}"></div>
+          <div class="field full"><label class="field-label" for="c_telegram">Telegram URL</label>
+            <input class="input" id="c_telegram" data-cfg="telegram" value="{{ cfg.telegram }}"></div>
+          <div class="field"><label class="field-label" for="c_version_label">Version label</label>
+            <input class="input" id="c_version_label" data-cfg="version_label" value="{{ cfg.version_label }}"></div>
+          <div class="field"><label class="field-label" for="c_build">Build id</label>
+            <input class="input" id="c_build" data-cfg="build" value="{{ cfg.build }}"></div>
+          <div class="field full"><label class="field-label" for="c_footer_note">Footer note</label>
+            <textarea class="input" id="c_footer_note" data-cfg="footer_note" rows="2">{{ cfg.footer_note }}</textarea></div>
+        </div>
+      </div>
+    </section>
+
+    {# ---------------------------------------------------- THEME #}
+    <section class="apanel" data-panel="theme">
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-palette"/></svg> Colour system <small class="muted">live preview — changes apply on save</small></h3>
+        <div class="swatch-grid">
+          <label class="swatch"><input type="color" data-theme="bg" value="{{ cfg.theme.bg }}"><span>Background</span><code>{{ cfg.theme.bg }}</code></label>
+          <label class="swatch"><input type="color" data-theme="text" value="{{ cfg.theme.text }}"><span>Text</span><code>{{ cfg.theme.text }}</code></label>
+          <label class="swatch"><input type="color" data-theme="muted" value="{{ cfg.theme.muted }}"><span>Muted</span><code>{{ cfg.theme.muted }}</code></label>
+          <label class="swatch"><input type="color" data-theme="c1" value="{{ cfg.theme.c1 }}"><span>Primary</span><code>{{ cfg.theme.c1 }}</code></label>
+          <label class="swatch"><input type="color" data-theme="c2" value="{{ cfg.theme.c2 }}"><span>Secondary</span><code>{{ cfg.theme.c2 }}</code></label>
+          <label class="swatch"><input type="color" data-theme="c3" value="{{ cfg.theme.c3 }}"><span>Accent</span><code>{{ cfg.theme.c3 }}</code></label>
+          <label class="swatch"><input type="color" data-theme="ok" value="{{ cfg.theme.ok }}"><span>Success</span><code>{{ cfg.theme.ok }}</code></label>
+          <label class="swatch"><input type="color" data-theme="warn" value="{{ cfg.theme.warn }}"><span>Warning</span><code>{{ cfg.theme.warn }}</code></label>
+          <label class="swatch"><input type="color" data-theme="err" value="{{ cfg.theme.err }}"><span>Error</span><code>{{ cfg.theme.err }}</code></label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost btn-sm" id="btnPreviewTheme"><svg class="ico"><use href="#ic-eye"/></svg> Preview</button>
+          <button class="btn btn-ghost btn-sm" id="btnRevertTheme"><svg class="ico"><use href="#ic-refresh"/></svg> Revert</button>
+        </div>
+      </div>
+
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-image"/></svg> Live preview</h3>
+        <div class="theme-preview" id="themePreview">
+          <div class="tp-card glass-soft"><b>{{ cfg.tool_name }}</b><p>{{ cfg.tagline }}</p>
+            <span class="btn btn-primary btn-sm">Primary</span>
+            <span class="btn btn-ghost btn-sm">Ghost</span></div>
+        </div>
+      </div>
+    </section>
+
+    {# ---------------------------------------------------- TOOLS #}
+    <section class="apanel" data-panel="tools">
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-tools"/></svg> Enable / disable functions</h3>
+        <p class="muted">Disabled tools disappear from the workspace rail and their API returns 403.</p>
+        <div class="toggle-list">
+          {% for t in tools %}
+          <label class="trow{% if t.id in disabled_tools %} is-off{% endif %}">
+            <span class="ti-ico {{ t.tone }}"><svg class="ico"><use href="#{{ t.icon }}"/></svg></span>
+            <span class="ti-body"><b>{{ t.title }}</b><small>{{ t.small }}</small></span>
+            <input type="checkbox" class="switch" data-tool-toggle="{{ t.id }}"
+                   {% if t.id not in disabled_tools %}checked{% endif %}>
+            <span class="sw-track"><span class="sw-knob"></span></span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {# ---------------------------------------------------- SECURITY #}
+    <section class="apanel" data-panel="security">
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-shield"/></svg> API protection</h3>
+        <div class="form-grid">
+          <div class="field full">
+            <label class="field-label" for="c_api_mode">API mode</label>
+            <select class="input" id="c_api_mode" data-cfg="api_mode">
+              <option value="open" {% if cfg.api_mode=='open' %}selected{% endif %}>open — only block cross-site browser fetches</option>
+              <option value="same-origin" {% if cfg.api_mode=='same-origin' %}selected{% endif %}>same-origin — block every foreign origin (recommended)</option>
+              <option value="strict" {% if cfg.api_mode=='strict' %}selected{% endif %}>strict — also block curl / scripts without Origin</option>
+            </select>
+            <span class="field-hint">Your own site always passes. Everybody else gets HTTP 403.</span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="c_rate">Rate limit (req / min / IP)</label>
+            <input class="input" id="c_rate" data-cfg="rate_limit_per_min" type="number" min="10" max="2000" value="{{ cfg.rate_limit_per_min }}">
+          </div>
+          <div class="field">
+            <label class="field-label" for="c_origins">Extra allowed origins</label>
+            <input class="input" id="c_origins" data-cfg-join="allowed_origins" value="{{ cfg.allowed_origins|join(', ') }}" placeholder="https://partner.example.com">
+            <span class="field-hint">Comma separated. Leave empty to allow only this site.</span>
+          </div>
+          <div class="field full">
+            <label class="field-label">Protection status</label>
+            <div class="chips-row">
+              <span class="tag-chip"><svg class="ico"><use href="#ic-check"/></svg> Origin check</span>
+              <span class="tag-chip"><svg class="ico"><use href="#ic-check"/></svg> Referer check</span>
+              <span class="tag-chip"><svg class="ico"><use href="#ic-check"/></svg> Sec-Fetch-Site check</span>
+              <span class="tag-chip"><svg class="ico"><use href="#ic-check"/></svg> Per-IP rate limit</span>
+              <span class="tag-chip"><svg class="ico"><use href="#ic-check"/></svg> Admin CSRF tokens</span>
+              <span class="tag-chip"><svg class="ico"><use href="#ic-check"/></svg> Login lockout</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass panel-box danger">
+        <h3><svg class="ico"><use href="#ic-ban"/></svg> Danger zone</h3>
+        <p class="muted">Reset every setting back to factory defaults and clear the counters.</p>
+        <div class="form-actions">
+          <button class="btn btn-danger" id="btnReset"><svg class="ico"><use href="#ic-refresh"/></svg> Reset everything</button>
+        </div>
+      </div>
+    </section>
+
+    {# ---------------------------------------------------- MAINTENANCE #}
+    <section class="apanel" data-panel="maint">
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-wrench"/></svg> Maintenance mode</h3>
+        <p class="muted">When ON the whole site answers 503 (except <code>/api/ping</code>) with your message.</p>
+        <div class="form-grid">
+          <div class="field full">
+            <label class="field-label">Global switch</label>
+            <label class="trow big">
+              <span class="ti-body"><b>Serve maintenance page</b><small>Everything except the health endpoint</small></span>
+              <input type="checkbox" class="switch" id="c_maint_enabled" {% if cfg.maintenance.enabled %}checked{% endif %}>
+              <span class="sw-track"><span class="sw-knob"></span></span>
+            </label>
+          </div>
+          <div class="field full">
+            <label class="field-label" for="c_maint_msg">Message shown to visitors</label>
+            <textarea class="input" id="c_maint_msg" rows="3">{{ cfg.maintenance.message }}</textarea>
+          </div>
+          <div class="field">
+            <label class="field-label">Owner only</label>
+            <label class="trow">
+              <span class="ti-body"><b>Show owner block on home</b><small>Developer card + note</small></span>
+              <input type="checkbox" class="switch" id="c_show_owner" {% if cfg.show_owner %}checked{% endif %}>
+              <span class="sw-track"><span class="sw-knob"></span></span>
+            </label>
+          </div>
+          <div class="field">
+            <label class="field-label">Stats</label>
+            <label class="trow">
+              <span class="ti-body"><b>Show live counters</b><small>Requests / latency widgets</small></span>
+              <input type="checkbox" class="switch" id="c_show_stats" {% if cfg.show_stats %}checked{% endif %}>
+              <span class="sw-track"><span class="sw-knob"></span></span>
+            </label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <span class="form-note">Press <b>Save changes</b> to apply.</span>
+        </div>
+      </div>
+    </section>
+
+    {# ---------------------------------------------------- ACCOUNT #}
+    <section class="apanel" data-panel="account">
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-key"/></svg> Change admin password</h3>
+        <p class="muted">Written straight into <code>.env</code> (git-ignored). Minimum 8 characters.</p>
+        <div class="form-grid">
+          <div class="field"><label class="field-label" for="pw1">New password <span class="req">*</span></label>
+            <span class="input-wrap has-side">
+              <input class="input" id="pw1" type="password" autocomplete="new-password" placeholder="••••••••">
+              <span class="input-side"><button type="button" class="icon-btn" data-reveal="pw1"><svg class="ico"><use href="#ic-eye"/></svg></button></span>
+            </span></div>
+          <div class="field"><label class="field-label" for="pw2">Repeat <span class="req">*</span></label>
+            <span class="input-wrap has-side">
+              <input class="input" id="pw2" type="password" autocomplete="new-password" placeholder="••••••••">
+              <span class="input-side"><button type="button" class="icon-btn" data-reveal="pw2"><svg class="ico"><use href="#ic-eye"/></svg></button></span>
+            </span></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="btnPassword"><svg class="ico"><use href="#ic-save"/></svg> Update password</button>
+        </div>
+      </div>
+
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-shield"/></svg> Session</h3>
+        <div class="kv-grid">
+          <div class="kv"><small>Signed in as</small><b class="hl">{{ username }}</b></div>
+          <div class="kv"><small>Session length</small><b>12 hours</b></div>
+          <div class="kv"><small>CSRF</small><b class="ok">enabled</b></div>
+          <div class="kv"><small>Cookie</small><b>httpOnly · SameSite=Lax</b></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-ghost" id="btnExtend"><svg class="ico"><use href="#ic-clock"/></svg> Extend session</button>
+        </div>
+      </div>
+    </section>
+
+    {# ---------------------------------------------------- LOGS #}
+    <section class="apanel" data-panel="logs">
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-terminal"/></svg> Live request log <small class="muted" id="logCount"></small></h3>
+        <div class="log-wrap"><table class="tbl"><thead><tr>
+          <th>Time</th><th>Path</th><th>Status</th><th>ms</th><th>Tool</th><th>IP</th>
+        </tr></thead><tbody id="logBody"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody></table></div>
+        <div class="form-actions">
+          <button class="btn btn-ghost btn-sm" id="btnRefreshLog"><svg class="ico"><use href="#ic-refresh"/></svg> Refresh</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="save-bar glass" id="saveBar">
+    <span class="sb-dot"></span>
+    <span id="saveMsg">No unsaved changes</span>
+    <span class="sb-spacer"></span>
+    <button class="btn btn-ghost btn-sm" id="btnDiscard"><svg class="ico"><use href="#ic-refresh"/></svg> Discard</button>
+    <button class="btn btn-primary btn-sm" id="btnSave"><svg class="ico"><use href="#ic-save"/></svg> Save changes</button>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

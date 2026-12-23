@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block page %}404{% endblock %}
+{% block title %}Page not found — {{ cfg.tool_name }}{% endblock %}
+
+{% block content %}
+<section class="maint-wrap">
+  <div class="container">
+    <div class="glass maint-card reveal">
+      <div class="maint-ico">
+        <svg class="ico"><use href="#ic-search"/></svg>
+        <span class="pulse-ring"></span>
+      </div>
+      <span class="eyebrow"><span class="live-dot warn"></span> Error 404</span>
+      <h1 class="page-title">Page <span class="grad">not found</span></h1>
+      <p class="page-sub">The link you followed doesn't exist on this site.
+        Check the address or head back to the dashboard.</p>
+
+      <div class="kv-grid maint-stats">
+        <div class="kv"><small>Status</small><b class="warn">404 not found</b></div>
+        <div class="kv"><small>Site</small><b class="hl">{{ cfg.tool_name }}</b></div>
+        <div class="kv"><small>Build</small><b>{{ cfg.build }}</b></div>
+      </div>
+
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/"><svg class="ico"><use href="#ic-home"/></svg> Back to home</a>
+        <a class="btn btn-ghost" href="/tools"><svg class="ico"><use href="#ic-wrench"/></svg> Open tools</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

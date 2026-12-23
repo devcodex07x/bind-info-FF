@@ -1,0 +1,34 @@
+{
+  "brand": "DC",
+  "brand_sub": "BIND TOOL",
+  "tool_name": "JXE BIND TOOL",
+  "tagline": "Premium Garena bind management suite — secure, fast and fully client-side session handling.",
+  "hero_title": "Manage your bind & security layer",
+  "developer": "DEV CODEX ",
+  "telegram": "https://t.me/Jahid_x_Empire",
+  "telegram_label": "@Itz_Jahid_X",
+  "version_label": "V3.0 (Premium / Secure)",
+  "build": "2026.12",
+  "footer_note": "Thank you for using the JXE BIND TOOL. Report any bugs directly on Telegram.",
+  "theme": {
+    "bg": "#05060f",
+    "text": "#eef1ff",
+    "muted": "#98a1c7",
+    "c1": "#5ef2ff",
+    "c2": "#7c5cff",
+    "c3": "#ff5cf0",
+    "ok": "#3dffb5",
+    "warn": "#ffc857",
+    "err": "#ff5c7a"
+  },
+  "disabled_tools": [],
+  "api_mode": "same-origin",
+  "allowed_origins": [],
+  "rate_limit_per_min": 120,
+  "maintenance": {
+    "enabled": false,
+    "message": "We are performing scheduled maintenance. Please check back in a few minutes."
+  },
+  "show_owner": true,
+  "show_stats": true
+}

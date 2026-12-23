@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block page %}tools{% endblock %}
+{% block title %}Workspace — {{ cfg.tool_name }}{% endblock %}
+
+{% block content %}
+
+<section class="page-head">
+  <div class="container">
+    <div class="page-head-inner">
+      <div class="reveal">
+        <span class="eyebrow"><svg class="ico"><use href="#ic-tools"/></svg> Workspace</span>
+        <h1 class="page-title">Tool <span class="grad">control room</span></h1>
+        <p class="page-sub">Pick a function from the rail — grouped, searchable and guided step by step.</p>
+      </div>
+
+      <div class="head-stats reveal" data-delay="1">
+        <span class="chip chip-live"><span class="live-dot"></span><span data-live-status>checking…</span></span>
+        <span class="chip"><svg class="ico"><use href="#ic-bolt"/></svg><span data-live-ping>—</span> ms</span>
+        <span class="chip"><svg class="ico"><use href="#ic-terminal"/></svg><b data-req-count>0</b>&nbsp;requests</span>
+        <span class="chip"><svg class="ico"><use href="#ic-clock"/></svg><span data-clock>--:--:--</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="workspace container">
+
+  <!-- ================= tool rail ================= -->
+  <aside class="tool-rail reveal">
+    <div class="rail-search glass-soft">
+      <svg class="ico"><use href="#ic-search"/></svg>
+      <input type="search" id="toolSearch" placeholder="Search tools…" autocomplete="off">
+    </div>
+
+    <div class="rail-list" id="railList">
+      {% for g in tool_groups %}
+      <div class="rail-group">
+        <span class="rail-label">{{ g.name }}<i>{{ g['items']|length }}</i></span>
+        <div class="rail-track">
+          {% for t in g['items'] %}
+          {% set off = t.id in disabled_tools %}
+          <button class="tool-item{% if off %} is-off{% endif %}" data-tool="{{ t.id }}" data-keys="{{ t['keys'] }}"
+                  {% if off %}disabled title="Disabled by the administrator"{% endif %}>
+            <span class="ti-ico {{ 'off' if off else t.tone }}"><svg class="ico"><use href="#{{ t.icon }}"/></svg></span>
+            <span class="ti-body"><b>{{ t.title }}</b><small>{{ t.small }}</small></span>
+            {% if off %}<span class="ti-badge">off</span>{% else %}<span class="ti-num">{{ t.num }}</span>{% endif %}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <span class="rail-hint" aria-hidden="true">swipe<svg class="ico"><use href="#ic-arrow"/></svg></span>
+  </aside>
+
+  <!-- ================= stage ================= -->
+  <section class="tool-stage glass reveal" data-delay="1" id="stage">
+
+    <header class="stage-head">
+      <span class="stage-ico" id="stageIco"><svg class="ico"><use href="#ic-tools"/></svg></span>
+      <div class="stage-titles">
+        <h2 id="stageTitle">Select a tool</h2>
+        <p id="stageDesc">Choose any function from the rail to begin.</p>
+      </div>
+      <span class="chip chip-tag" id="stageTag">idle</span>
+    </header>
+
+    <ol class="stepper" id="stepper" hidden></ol>
+
+    <div class="stage-body" id="stageBody">
+      <div class="stage-empty">
+        <span class="empty-ico"><svg class="ico"><use href="#ic-layers"/></svg></span>
+        <h3>Nothing selected yet</h3>
+        <p>The workspace is idle. Pick a tool from the rail — or jump straight to a popular one:</p>
+        <div class="quick-row">
+          <button class="btn btn-ghost btn-sm" data-quick="bind-info">Check bind info</button>
+          <button class="btn btn-ghost btn-sm" data-quick="jwt">Generate JWT</button>
+          <button class="btn btn-ghost btn-sm" data-quick="history">Login history</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-result" id="stageResult" hidden>
+      <div class="result-bar">
+        <span class="result-dot"></span>
+        <b id="resultTitle">Result</b>
+        <span class="result-meta" id="resultMeta"></span>
+        <div class="result-actions">
+          <button class="icon-btn" id="btnCopyResult" title="Copy result"><svg class="ico"><use href="#ic-copy"/></svg></button>
+          <button class="icon-btn" id="btnClearResult" title="Clear"><svg class="ico"><use href="#ic-x"/></svg></button>
+        </div>
+      </div>
+      <div class="result-body" id="resultBody"></div>
+    </div>
+
+  </section>
+</section>
+
+<section class="container section-tight">
+  <div class="glass info-strip reveal">
+    <span class="info-ico"><svg class="ico"><use href="#ic-shield"/></svg></span>
+    <div>
+      <b>How your data moves</b>
+      <p>Tokens are posted to this service only for the duration of a single request and are
+         never persisted. Responses stream back into the console above and vanish when you clear it.</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="/#status">Live status <svg class="ico"><use href="#ic-arrow"/></svg></a>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tools.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,6 @@
+flask>=3.0
+gunicorn>=21.2
+requests>=2.31
+urllib3>=2.0
+pycryptodome>=3.19
+protobuf>=4.25

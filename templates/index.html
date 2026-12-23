@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block page %}home{% endblock %}
+{% block title %}{{ cfg.tool_name }} — Garena Bind Manager{% endblock %}
+
+{% block content %}
+
+<!-- ============================ HERO ============================ -->
+<section class="hero">
+  <div class="container hero-grid">
+
+    <div class="hero-copy">
+      <span class="eyebrow reveal">
+        <svg class="ico"><use href="#ic-sparkle"/></svg>
+        Garena account security console
+      </span>
+
+      <h1 class="hero-title reveal" data-delay="1">
+        Bind, verify &amp; control<br>
+        <span class="grad">every account</span> from<br>
+        <span class="grad-2">one glass panel.</span>
+      </h1>
+
+      <p class="hero-sub reveal" data-delay="2">
+        A premium 3D workspace for the {{ cfg.tool_name }} — check bind status, bind / unbind /
+        change recovery email, convert EAT tokens, pull login history and generate OB56 JWT
+        sessions in real time.
+      </p>
+
+      <div class="hero-cta reveal" data-delay="3">
+        <a class="btn btn-primary btn-lg" href="/tools">
+          <svg class="ico"><use href="#ic-rocket"/></svg> Open workspace
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#features">
+          <svg class="ico"><use href="#ic-layers"/></svg> Explore features
+        </a>
+      </div>
+
+      <ul class="hero-badges reveal" data-delay="4">
+        <li><svg class="ico"><use href="#ic-check"/></svg> {{ tools|length }} menu functions</li>
+        <li><svg class="ico"><use href="#ic-check"/></svg> Zero token storage</li>
+        <li><svg class="ico"><use href="#ic-check"/></svg> Realtime API</li>
+      </ul>
+    </div>
+
+    <!-- ---------- 3D visual ---------- -->
+    <div class="hero-visual" aria-hidden="true">
+      <div class="orbit-ring ring-1"></div>
+      <div class="orbit-ring ring-2"></div>
+
+      <div class="cube-stage">
+        <div class="cube">
+          <span class="face f-front"><svg class="ico"><use href="#ic-mark"/></svg></span>
+          <span class="face f-back"><svg class="ico"><use href="#ic-shield"/></svg></span>
+          <span class="face f-right"><svg class="ico"><use href="#ic-bolt"/></svg></span>
+          <span class="face f-left"><svg class="ico"><use href="#ic-lock"/></svg></span>
+          <span class="face f-top"><svg class="ico"><use href="#ic-sparkle"/></svg></span>
+          <span class="face f-bottom"><svg class="ico"><use href="#ic-globe"/></svg></span>
+        </div>
+      </div>
+
+      <div class="glass float-card fc-1">
+        <span class="fc-ico ok"><svg class="ico"><use href="#ic-pulse"/></svg></span>
+        <div class="fc-body">
+          <b data-live-status>checking…</b>
+          <small>API status · live</small>
+        </div>
+        <span class="fc-val" data-live-ping>—<i>ms</i></span>
+      </div>
+
+      <div class="glass float-card fc-2">
+        <span class="fc-ico cyan"><svg class="ico"><use href="#ic-clock"/></svg></span>
+        <div class="fc-body">
+          <b data-uptime>—</b>
+          <small>server uptime</small>
+        </div>
+      </div>
+
+      <div class="glass float-card fc-3">
+        <span class="fc-ico violet"><svg class="ico"><use href="#ic-shield"/></svg></span>
+        <div class="fc-body">
+          <b data-protocol>OB56</b>
+          <small>protocol build</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- ticker ---------- -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>CHECK BIND INFO</span><i>◆</i><span>BIND EMAIL</span><i>◆</i><span>UNBIND EMAIL</span><i>◆</i>
+      <span>CHANGE BIND EMAIL</span><i>◆</i><span>CANCEL REQUEST</span><i>◆</i><span>EAT → TOKEN</span><i>◆</i>
+      <span>REVOKE TOKEN</span><i>◆</i><span>LOGIN HISTORY</span><i>◆</i><span>PLATFORM BINDS</span><i>◆</i>
+      <span>TOKEN → JWT</span><i>◆</i><span>OWNER DETAILS</span><i>◆</i>
+      <span>CHECK BIND INFO</span><i>◆</i><span>BIND EMAIL</span><i>◆</i><span>UNBIND EMAIL</span><i>◆</i>
+      <span>CHANGE BIND EMAIL</span><i>◆</i><span>CANCEL REQUEST</span><i>◆</i><span>EAT → TOKEN</span><i>◆</i>
+      <span>REVOKE TOKEN</span><i>◆</i><span>LOGIN HISTORY</span><i>◆</i><span>PLATFORM BINDS</span><i>◆</i>
+      <span>TOKEN → JWT</span><i>◆</i><span>OWNER DETAILS</span><i>◆</i>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ LIVE STATUS ============================ -->
+<section class="section" id="status">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><svg class="ico"><use href="#ic-pulse"/></svg> Realtime</span>
+      <h2>Live system <span class="grad">telemetry</span></h2>
+      <p>Every number below is refreshed straight from the running service.</p>
+    </div>
+
+    <div class="stat-grid">
+      <div class="glass stat-card reveal tilt" data-delay="1">
+        <span class="stat-ico ok"><svg class="ico"><use href="#ic-pulse"/></svg></span>
+        <div class="stat-body">
+          <b class="stat-num" data-live-status>checking…</b>
+          <small>Service status</small>
+        </div>
+        <span class="pulse-ring"></span>
+      </div>
+
+      <div class="glass stat-card reveal tilt" data-delay="2">
+        <span class="stat-ico cyan"><svg class="ico"><use href="#ic-bolt"/></svg></span>
+        <div class="stat-body">
+          <b class="stat-num"><span data-live-ping>—</span><i>ms</i></b>
+          <small>Response latency</small>
+        </div>
+      </div>
+
+      <div class="glass stat-card reveal tilt" data-delay="3">
+        <span class="stat-ico violet"><svg class="ico"><use href="#ic-clock"/></svg></span>
+        <div class="stat-body">
+          <b class="stat-num" data-uptime>—</b>
+          <small>Uptime this boot</small>
+        </div>
+      </div>
+
+      <div class="glass stat-card reveal tilt" data-delay="4">
+        <span class="stat-ico magenta"><svg class="ico"><use href="#ic-layers"/></svg></span>
+        <div class="stat-body">
+          <b class="stat-num" data-count="12">0</b>
+          <small>Menu functions online</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass terminal reveal" data-delay="2">
+      <div class="term-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <em>bind-engine · stream</em>
+        <button class="term-copy" data-copy-terminal><svg class="ico"><use href="#ic-copy"/></svg></button>
+      </div>
+      <pre class="term-body" id="liveStream">[system] bootstrapping bind engine…</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FEATURES ============================ -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><svg class="ico"><use href="#ic-layers"/></svg> Capabilities</span>
+      <h2>Everything the CLI did — <span class="grad">now in 3D</span></h2>
+      <p>Same battle-tested engine, wrapped in a professional glass interface.</p>
+    </div>
+
+    <div class="feat-grid">
+      <article class="glass feat-card tilt reveal">
+        <span class="feat-ico cyan"><svg class="ico"><use href="#ic-search"/></svg></span>
+        <h3>Bind intelligence</h3>
+        <p>Live UID, nickname, region, current + pending recovery email with confirmation countdown.</p>
+        <a class="feat-link" href="/tools?t=bind-info">Run check <svg class="ico"><use href="#ic-arrow"/></svg></a>
+      </article>
+
+      <article class="glass feat-card tilt reveal" data-delay="1">
+        <span class="feat-ico violet"><svg class="ico"><use href="#ic-mail"/></svg></span>
+        <h3>Email lifecycle</h3>
+        <p>Bind, unbind and rebind with guided OTP or 6-digit security-code verification flows.</p>
+        <a class="feat-link" href="/tools?t=bind-email">Start flow <svg class="ico"><use href="#ic-arrow"/></svg></a>
+      </article>
+
+      <article class="glass feat-card tilt reveal" data-delay="2">
+        <span class="feat-ico magenta"><svg class="ico"><use href="#ic-ticket"/></svg></span>
+        <h3>Token utilities</h3>
+        <p>Convert EAT links into access tokens, inspect validity and revoke sessions instantly.</p>
+        <a class="feat-link" href="/tools?t=eat">Convert <svg class="ico"><use href="#ic-arrow"/></svg></a>
+      </article>
+
+      <article class="glass feat-card tilt reveal" data-delay="3">
+        <span class="feat-ico ok"><svg class="ico"><use href="#ic-clock"/></svg></span>
+        <h3>Login history</h3>
+        <p>Decrypted protobuf history: timestamps, device models, architecture and RAM per session.</p>
+        <a class="feat-link" href="/tools?t=history">View history <svg class="ico"><use href="#ic-arrow"/></svg></a>
+      </article>
+
+      <article class="glass feat-card tilt reveal" data-delay="4">
+        <span class="feat-ico cyan"><svg class="ico"><use href="#ic-shield"/></svg></span>
+        <h3>OB56 JWT generator</h3>
+        <p>Resolve Open ID, run MajorLogin with AES-CBC payload and return a signed game session.</p>
+        <a class="feat-link" href="/tools?t=jwt">Generate <svg class="ico"><use href="#ic-arrow"/></svg></a>
+      </article>
+
+      <article class="glass feat-card tilt reveal" data-delay="5">
+        <span class="feat-ico violet"><svg class="ico"><use href="#ic-users"/></svg></span>
+        <h3>Platform binds</h3>
+        <p>See which third-party platforms are linked to the account and which are still available.</p>
+        <a class="feat-link" href="/tools?t=platforms">Inspect <svg class="ico"><use href="#ic-arrow"/></svg></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ HOW IT WORKS ============================ -->
+<section class="section section-tight" id="how">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><svg class="ico"><use href="#ic-bolt"/></svg> Workflow</span>
+      <h2>Three steps, <span class="grad">zero friction</span></h2>
+    </div>
+
+    <div class="steps-row">
+      <div class="glass step-card reveal">
+        <span class="step-no">01</span>
+        <span class="step-ico"><svg class="ico"><use href="#ic-ticket"/></svg></span>
+        <h3>Paste your token</h3>
+        <p>Drop an access token, EAT link or a game JWT — the engine detects the format automatically.</p>
+      </div>
+      <div class="step-arrow"><svg class="ico"><use href="#ic-arrow"/></svg></div>
+      <div class="glass step-card reveal" data-delay="1">
+        <span class="step-no">02</span>
+        <span class="step-ico"><svg class="ico"><use href="#ic-tools"/></svg></span>
+        <h3>Pick a function</h3>
+        <p>Guided multi-step panels walk you through OTP, identity and confirmation stages.</p>
+      </div>
+      <div class="step-arrow"><svg class="ico"><use href="#ic-arrow"/></svg></div>
+      <div class="glass step-card reveal" data-delay="2">
+        <span class="step-no">03</span>
+        <span class="step-ico"><svg class="ico"><use href="#ic-terminal"/></svg></span>
+        <h3>Read the console</h3>
+        <p>Structured results, colour-coded JSON and one-tap copy for every generated token.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ QUICK LAUNCH ============================ -->
+<section class="section" id="launch">
+  <div class="container">
+    <div class="glass launch-panel reveal">
+      <div class="launch-copy">
+        <span class="eyebrow"><svg class="ico"><use href="#ic-rocket"/></svg> Quick launch</span>
+        <h2>Jump straight into a <span class="grad">tool</span></h2>
+        <p>Twelve production endpoints, one workspace, no installation required.</p>
+        <a class="btn btn-primary" href="/tools">Open full workspace <svg class="ico"><use href="#ic-arrow"/></svg></a>
+      </div>
+
+      <div class="launch-grid">
+        <a class="glass mini-card" href="/tools?t=bind-info"><svg class="ico"><use href="#ic-search"/></svg><span>Bind info</span></a>
+        <a class="glass mini-card" href="/tools?t=bind-email"><svg class="ico"><use href="#ic-mail"/></svg><span>Bind email</span></a>
+        <a class="glass mini-card" href="/tools?t=unbind"><svg class="ico"><use href="#ic-unlink"/></svg><span>Unbind</span></a>
+        <a class="glass mini-card" href="/tools?t=change-email"><svg class="ico"><use href="#ic-swap"/></svg><span>Change email</span></a>
+        <a class="glass mini-card" href="/tools?t=jwt"><svg class="ico"><use href="#ic-shield"/></svg><span>JWT</span></a>
+        <a class="glass mini-card" href="/tools?t=history"><svg class="ico"><use href="#ic-clock"/></svg><span>History</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ABOUT ============================ -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow"><svg class="ico"><use href="#ic-star"/></svg> About</span>
+      <h2>Built by <span class="grad">{{ cfg.developer }}</span></h2>
+      <p>Tool version {{ cfg.version_label }} · protocol build {{ cfg.build }}</p>
+    </div>
+
+    <div class="about-grid">
+      <div class="glass about-card reveal tilt">
+        <div class="about-avatar"><svg class="ico"><use href="#ic-mark"/></svg></div>
+        <div class="about-meta">
+          <h3>{{ cfg.developer }}</h3>
+          <span class="chip chip-cyan">{{ cfg.telegram_label or cfg.developer }}</span>
+          <p>Premium / secure bind tooling for Garena accounts. Fast, reliable and maintained.</p>
+          <div class="about-actions">
+            <a class="btn btn-ghost btn-sm" href="{{ cfg.telegram }}" target="_blank" rel="noopener">
+              <svg class="ico"><use href="#ic-send"/></svg> Telegram channel
+            </a>
+            <a class="btn btn-ghost btn-sm" href="/tools?t=owner">
+              <svg class="ico"><use href="#ic-info"/></svg> Owner details
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass about-note reveal" data-delay="1">
+        <h4><svg class="ico"><use href="#ic-shield"/></svg> Special note</h4>
+        <p>{{ cfg.footer_note }}</p>
+        <ul class="note-list">
+          <li><svg class="ico"><use href="#ic-check"/></svg> Tokens are never written to disk</li>
+          <li><svg class="ico"><use href="#ic-check"/></svg> TLS verification enabled by default</li>
+          <li><svg class="ico"><use href="#ic-check"/></svg> Requests are stateless per session</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CTA ============================ -->
+<section class="section section-tight">
+  <div class="container">
+    <div class="glass cta-panel reveal">
+      <div class="cta-glow"></div>
+      <h2>Ready to take <span class="grad">control?</span></h2>
+      <p>Launch the workspace and run any of the {{ tools|length }} functions in seconds.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="/tools"><svg class="ico"><use href="#ic-rocket"/></svg> Launch workspace</a>
+        <a class="btn btn-ghost btn-lg" href="/api/ping" target="_blank" rel="noopener"><svg class="ico"><use href="#ic-pulse"/></svg> API status</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

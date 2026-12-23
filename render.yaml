@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: jxe-bind-tool
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/ping
+    autoDeploy: true
+    envVars:
+      - key: FLASK_DEBUG
+        value: "0"
+      # ---- admin console credentials (set these in the Render dashboard) ----
+      # sync:false = Render creates the variable for you to fill in, no secret
+      # is ever stored in this repository.
+      - key: ADMIN_USER
+        value: admin
+      - key: ADMIN_PASS
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      # optional: the public URL of this deployment, used by the API origin guard
+      - key: SITE_URL
+        sync: false

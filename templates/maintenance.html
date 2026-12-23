@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block page %}maintenance{% endblock %}
+{% block title %}Maintenance — {{ cfg.tool_name }}{% endblock %}
+
+{% block content %}
+<section class="maint-wrap">
+  <div class="container">
+    <div class="glass maint-card reveal">
+      <div class="maint-ico">
+        <svg class="ico"><use href="#ic-wrench"/></svg>
+        <span class="pulse-ring"></span>
+      </div>
+      <span class="eyebrow"><span class="live-dot warn"></span> Scheduled maintenance</span>
+      <h1 class="page-title">{{ cfg.tool_name }} is <span class="grad">temporarily offline</span></h1>
+      <p class="page-sub">{{ message }}</p>
+
+      <div class="kv-grid maint-stats">
+        <div class="kv"><small>Status</small><b class="warn">under maintenance</b></div>
+        <div class="kv"><small>API</small><b>/api/ping only</b></div>
+        <div class="kv"><small>Build</small><b class="hl">{{ cfg.build }}</b></div>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn-primary" href="/api/ping" target="_blank" rel="noopener">
+          <svg class="ico"><use href="#ic-pulse"/></svg> Check API status
+        </a>
+        <a class="btn btn-ghost" href="{{ cfg.telegram }}" target="_blank" rel="noopener">
+          <svg class="ico"><use href="#ic-send"/></svg> {{ cfg.telegram_label or 'Support' }}
+        </a>
+      </div>
+
+      <div class="maint-bar"><span></span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
