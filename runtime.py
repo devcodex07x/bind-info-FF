@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-JXE BIND TOOL · runtime state
+DC BIND TOOL · runtime state
 =============================
 In-memory request log, counters and rate limiter (per process).
 """

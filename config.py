@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-JXE BIND TOOL · runtime configuration
+DC BIND TOOL · runtime configuration
 =====================================
 
 - Reads .env  (local secret: ADMIN_USER / ADMIN_PASS / SECRET_KEY / ALLOWED_ORIGINS)
@@ -34,17 +34,17 @@ TOOL_IDS = [
 
 DEFAULTS = {
     # ---- branding -------------------------------------------------------
-    "brand": "JXE",
+    "brand": "DC",
     "brand_sub": "BIND TOOL",
-    "tool_name": "JXE BIND TOOL",
+    "tool_name": "DC BIND TOOL",
     "tagline": "Premium Garena bind management suite — secure, fast and fully client-side session handling.",
     "hero_title": "Manage your bind & security layer",
-    "developer": "@Itz_Jahid_X",
-    "telegram": "https://t.me/Jahid_x_Empire",
-    "telegram_label": "@Itz_Jahid_X",
+    "developer": "Dev CODEX",
+    "telegram": "https://t.me/CODEXX01",
+    "telegram_label": "@CODEXX01",
     "version_label": "V3.0 (Premium / Secure)",
     "build": "2026.12",
-    "footer_note": "Thank you for using the JXE BIND TOOL. Report any bugs directly on Telegram.",
+    "footer_note": "Thank you for using the DC BIND TOOL. Report any bugs directly on Telegram.",
 
     # ---- theme (injected as CSS variables on every page) -----------------
     "theme": {
@@ -70,10 +70,23 @@ DEFAULTS = {
     "allowed_origins": [],
     "rate_limit_per_min": 120,
 
-    # ---- maintenance ----------------------------------------------------
+    # ---- maintenance / lock ---------------------------------------------
+    #   enabled -> the website answers 503 AND the Android app locks itself
+    #   in real time (no restart needed).
     "maintenance": {
         "enabled": False,
         "message": "We are performing scheduled maintenance. Please check back in a few minutes.",
+    },
+
+    # ---- app online update ----------------------------------------------
+    #   pushed to the Android app through /api/app-config; the app compares
+    #   `version` with its own and shows the animated update dialog.
+    "app_update": {
+        "enabled": False,
+        "version": "",
+        "url": "",
+        "message": "",
+        "force": False,
     },
 
     # ---- misc -----------------------------------------------------------
@@ -104,7 +117,7 @@ def read_env_file(path=ENV_FILE):
 
 def _write_env(pairs, path=ENV_FILE):
     lines = [
-        "# JXE BIND TOOL · secrets (this file is git-ignored)",
+        "# DC BIND TOOL · secrets (this file is git-ignored)",
         "# Never commit it. On Render / Railway set these in the dashboard instead.",
         "",
     ]
@@ -228,6 +241,17 @@ def _sanitise(cfg):
     cfg["maintenance"] = {
         "enabled": bool(maint.get("enabled")),
         "message": str(maint.get("message") or DEFAULTS["maintenance"]["message"])[:400],
+    }
+
+    upd = cfg.get("app_update") or {}
+    if not isinstance(upd, dict):
+        upd = {}
+    cfg["app_update"] = {
+        "enabled": bool(upd.get("enabled")),
+        "version": str(upd.get("version") or "")[:32],
+        "url": str(upd.get("url") or "")[:400],
+        "message": str(upd.get("message") or "")[:600],
+        "force": bool(upd.get("force")),
     }
 
     cfg["show_owner"] = bool(cfg.get("show_owner", True))

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-JXE BIND TOOL · Admin console
+DC BIND TOOL · Admin console
 =============================
 
 Rules ("niyam"):

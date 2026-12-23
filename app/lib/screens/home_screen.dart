@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
 import '../core/events.dart';
+import '../core/remote_config.dart';
 import '../core/status.dart';
 import '../core/theme.dart';
 import '../core/tools.dart';
@@ -55,14 +56,21 @@ class _HomeScreenState extends State<HomeScreen> {
         listenable: Listenable.merge(<Listenable>[
           StatusStore.instance,
           OwnerStore.instance,
+          RemoteConfig.instance,
         ]),
         builder: (BuildContext context, Widget? _) {
           final s = StatusStore.instance;
           final o = OwnerStore.instance;
+          final remote = RemoteConfig.instance;
+          // live branding: the admin panel wins the moment it answers
+          final title = remote.ready ? remote.toolName : o.toolName;
           final String statusText;
           final Color statusColor;
           if (!App.hasServer) {
             statusText = 'no server';
+            statusColor = AppColors.warn;
+          } else if (remote.locked) {
+            statusText = 'locked';
             statusColor = AppColors.warn;
           } else if (s.loading) {
             statusText = 'connecting';
@@ -89,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          o.data == null ? 'DC BIND TOOL' : o.toolName,
+                          title,
                           style: const TextStyle(
                             fontSize: 23,
                             fontWeight: FontWeight.w800,

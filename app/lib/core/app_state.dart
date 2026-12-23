@@ -2,17 +2,20 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
+import 'server_config.dart';
 
 /* ==========================================================================
-   app state — server url (build default → saved value) + navigation
+   app state — server url (file default → saved value) + navigation
    ========================================================================== */
 
 class App {
   App._();
 
-  /// bake the live URL into the binary at build time:
-  ///   flutter build apk --dart-define=SERVER=https://your-site.up.railway.app
-  static const String buildServer =
+  /// the baked-in URL lives in server_config.dart (edit that file, rebuild)
+  static const String buildServer = kServerUrl;
+
+  /// optional build-time override: --dart-define=SERVER=https://…
+  static const String defineServer =
       String.fromEnvironment('SERVER', defaultValue: '');
 
   static const String appVersion = '1.0.0';
@@ -27,7 +30,9 @@ class App {
   static Future<void> load() async {
     prefs = await SharedPreferences.getInstance();
     var saved = prefs?.getString('server_url') ?? '';
-    if (saved.trim().isEmpty) saved = buildServer;
+    if (saved.trim().isEmpty) {
+      saved = defineServer.isNotEmpty ? defineServer : buildServer;
+    }
     server = normalise(saved);
     api = ApiClient(server);
   }
@@ -39,7 +44,7 @@ class App {
   }
 
   static Future<void> clearServer() async {
-    server = normalise(buildServer);
+    server = normalise(defineServer.isNotEmpty ? defineServer : buildServer);
     api = ApiClient(server);
     await prefs?.remove('server_url');
   }

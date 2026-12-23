@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JXE BIND TOOL · main.js
+   DC BIND TOOL · main.js
    shared: navigation, realtime widgets, 3D tilt, toasts, helpers
    ========================================================================== */
 (function () {
@@ -362,6 +362,6 @@
     });
   }
 
-  window.JXE = { qs, qsa, toast, hl, esc, api, copyText, fmtDur, streamLine, bumpRequests };
+  window.DC = { qs, qsa, toast, hl, esc, api, copyText, fmtDur, streamLine, bumpRequests };
   document.addEventListener('DOMContentLoaded', init);
 })();

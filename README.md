@@ -1,6 +1,9 @@
-# JXE BIND TOOL — Web Edition
+# DC BIND TOOL — Web Edition + Native Android App
 
-Professional **3D glassmorphism** web panel for the original `BIND-INFO-FF` CLI.
+Professional **3D glassmorphism** web panel + native Flutter Android app (no WebView)
+for the original `BIND-INFO-FF` CLI, controlled in real time from the admin panel.
+
+Developer: **Dev CODEX** · Telegram: **[@CODEXX01](https://t.me/CODEXX01)**
 
 All **12 menu functions** from `main.py` are available in the browser, backed by the
 same engine — `main.py` itself is **never modified**; the web layer imports and reuses
@@ -196,4 +199,4 @@ BIND-INFO-FF/
   off entirely from Admin → Tools.
 * Mobile inputs are pinned to `font-size: 16px` with `maximum-scale=1` so the browser
   never zooms a field to full screen; desktop keeps the compact sizing.
-* By @Itz_Jahid_X · https://t.me/Jahid_x_Empire
+* DC BIND TOOL · Developer: Dev CODEX · https://t.me/CODEXX01

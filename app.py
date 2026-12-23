@@ -39,7 +39,7 @@ app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
-    SESSION_COOKIE_NAME="jxe_admin",
+    SESSION_COOKIE_NAME="dc_admin",
     MAX_CONTENT_LENGTH=256 * 1024,
     JSON_AS_ASCII=False,
     PREFERRED_URL_SCHEME="https" if os.environ.get("COOKIE_SECURE") == "1" else "http",
@@ -283,7 +283,10 @@ def gate():
     cfg = config.get()
 
     # maintenance mode ------------------------------------------------------
-    if cfg["maintenance"]["enabled"] and path != "/api/ping":
+    # /api/ping and /api/app-config stay reachable so the Android app can
+    # discover the lock state (and the message) in real time and show its
+    # own animated lock screen instead of a dead request.
+    if cfg["maintenance"]["enabled"] and path not in ("/api/ping", "/api/app-config"):
         if request.method == "GET" and path == "/maintenance":
             return None
         return render_template("maintenance.html",
@@ -405,6 +408,33 @@ def owner():
         "version": cfg["version_label"],
         "note": cfg["footer_note"],
     })
+
+
+@app.route("/api/app-config", methods=["GET", "POST"])
+def app_config():
+    """Everything the native Android client needs for live control.
+
+    Polled by the app every few seconds: branding, lock state (maintenance),
+    disabled tools and the online-update prompt.  Reachable even while the
+    site is in maintenance so the app can render its lock screen.
+    """
+    cfg = config.get()
+    return _ok(
+        tool_name=cfg["tool_name"],
+        brand=cfg["brand"],
+        developer=cfg["developer"],
+        telegram=cfg["telegram"],
+        telegram_label=cfg["telegram_label"],
+        version_label=cfg["version_label"],
+        build=cfg["build"],
+        footer_note=cfg["footer_note"],
+        maintenance=cfg["maintenance"],
+        app_update=cfg["app_update"],
+        disabled_tools=cfg["disabled_tools"],
+        api_mode=cfg["api_mode"],
+        show_owner=cfg["show_owner"],
+        show_stats=cfg["show_stats"],
+    )
 
 
 # --------------------------------------------------------------------------
@@ -674,7 +704,7 @@ def server_error(_e):
 if __name__ == "__main__":
     port = int(os.environ.get("PORT") or 8080)
     cfg = config.get()
-    print("\n  JXE BIND TOOL :: web running on http://127.0.0.1:%d" % port)
+    print("\n  DC BIND TOOL :: web running on http://127.0.0.1:%d" % port)
     print("  admin panel   : http://127.0.0.1:%d/admin" % port)
     print("  api mode      : %s" % cfg["api_mode"])
     print("  admin user    : %s" % (os.environ.get("ADMIN_USER") or "admin"))

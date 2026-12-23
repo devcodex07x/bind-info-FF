@@ -1,11 +1,11 @@
 /* ==========================================================================
-   JXE BIND TOOL · tools.js
+   DC BIND TOOL · tools.js
    workspace: tool definitions, guided multi-step runner, result console
    ========================================================================== */
 (function () {
   'use strict';
 
-  const J = window.JXE || {};
+  const J = window.DC || {};
   const qs = J.qs, qsa = J.qsa, toast = J.toast, hl = J.hl, esc = J.esc;
   const api = J.api, copyText = J.copyText;
 
@@ -170,7 +170,7 @@
       html += kv('Version', o.version, 'ok');
       html += '</div>';
       html += alertBox('info', 'Special note', o.note || '');
-      html += '<div class="form-actions"><a class="btn btn-ghost btn-sm" href="https://t.me/Jahid_x_Empire" target="_blank" rel="noopener">' +
+      html += '<div class="form-actions"><a class="btn btn-ghost btn-sm" href="https://t.me/CODEXX01" target="_blank" rel="noopener">' +
               '<svg class="ico"><use href="#ic-send"/></svg> Open channel</a></div>';
       return html;
     },

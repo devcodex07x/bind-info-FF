@@ -1,5 +1,5 @@
 /* ==========================================================================
-   JXE BIND TOOL · admin.js
+   DC BIND TOOL · admin.js
    console: tabs, live stats, config editing, theme preview, logs
    ========================================================================== */
 (function () {
@@ -17,7 +17,7 @@
 
   /* ---------------------------------------------------------------- util */
   function toast(kind, title, msg) {
-    if (window.JXE && window.JXE.toast) return window.JXE.toast(kind, title, msg);
+    if (window.DC && window.DC.toast) return window.DC.toast(kind, title, msg);
     console.log('[' + kind + '] ' + title + ' — ' + msg);
   }
 
@@ -105,6 +105,18 @@
       enabled: !!(en && en.checked),
       message: (qs('#c_maint_msg') || {}).value || ''
     };
+    /* App control tab owns the update channel (lock fields mirror the
+       Maintenance tab live — see initLockMirror, so the values are equal) */
+    const updEn = qs('#c_appupd_enabled');
+    if (updEn) {
+      cfg.app_update = {
+        enabled: !!updEn.checked,
+        version: (qs('#c_appupd_version') || {}).value || '',
+        url: (qs('#c_appupd_url') || {}).value || '',
+        message: (qs('#c_appupd_msg') || {}).value || '',
+        force: !!(qs('#c_appupd_force') && qs('#c_appupd_force').checked)
+      };
+    }
     const so = qs('#c_show_owner'), ss = qs('#c_show_stats');
     if (so) cfg.show_owner = !!so.checked;
     if (ss) cfg.show_stats = !!ss.checked;
@@ -317,10 +329,13 @@
       inp.addEventListener('input', markDirty);
       inp.addEventListener('change', markDirty);
     });
-    ['#c_maint_enabled', '#c_maint_msg', '#c_show_owner', '#c_show_stats'].forEach(sel => {
+    ['#c_maint_enabled', '#c_maint_msg', '#c_show_owner', '#c_show_stats',
+     '#c_appupd_enabled', '#c_appupd_version', '#c_appupd_url', '#c_appupd_msg',
+     '#c_appupd_force'].forEach(sel => {
       const el = qs(sel);
       if (el) { el.addEventListener('input', markDirty); el.addEventListener('change', markDirty); }
     });
+    initLockMirror();
     qsa('[data-theme]').forEach(inp => {
       inp.addEventListener('input', () => {
         const code = inp.parentNode.querySelector('code');
@@ -336,6 +351,21 @@
         if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
       });
     });
+  }
+
+  /* the lock lives in two tabs (Maintenance + App control) — keep both
+     widgets showing the same value no matter which one you flip */
+  function initLockMirror() {
+    const a = qs('#c_maint_enabled'), b = qs('#c_app_lock');
+    const ma = qs('#c_maint_msg'), mb = qs('#c_app_lock_msg');
+    if (a && b) {
+      a.addEventListener('change', () => { b.checked = a.checked; markDirty(); });
+      b.addEventListener('change', () => { a.checked = b.checked; markDirty(); });
+    }
+    if (ma && mb) {
+      ma.addEventListener('input', () => { mb.value = ma.value; });
+      mb.addEventListener('input', () => { ma.value = mb.value; });
+    }
   }
 
   function init() {

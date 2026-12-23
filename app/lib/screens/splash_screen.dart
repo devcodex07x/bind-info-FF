@@ -110,7 +110,7 @@ class _SplashScreenState extends State<SplashScreen>
                 child: const Column(
                   children: <Widget>[
                     Text(
-                      'BIND · INFO',
+                      'DC BIND TOOL',
                       style: TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.w800,

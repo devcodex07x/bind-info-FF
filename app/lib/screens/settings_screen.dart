@@ -6,10 +6,10 @@ import '../core/theme.dart';
 import '../widgets/glass.dart';
 
 /* ==========================================================================
-   server & connection — where the app points at.
-   The admin panel going live is all that is needed: paste the URL here
-   (or bake it in at build time with --dart-define=SERVER=…) and every tool
-   starts talking to that server.
+   server & connection — the app connects BY ITSELF.
+   The server URL is baked into the APK (core/server_config.dart) and is used
+   automatically on launch.  There is nothing to paste here: this screen only
+   shows the active server and lets you run a live connection test.
    ========================================================================== */
 
 class SettingsScreen extends StatefulWidget {
@@ -20,42 +20,16 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  final TextEditingController _url = TextEditingController();
   bool _busy = false;
   bool? _ok;
   String? _msg;
 
-  @override
-  void initState() {
-    super.initState();
-    _url.text = App.server;
-  }
-
-  @override
-  void dispose() {
-    _url.dispose();
-    super.dispose();
-  }
-
-  Future<void> _saveAndTest() async {
-    final v = _url.text.trim();
-    if (!v.startsWith('http://') && !v.startsWith('https://')) {
-      setState(() {
-        _ok = false;
-        _msg = 'Enter a full URL starting with http:// or https://';
-      });
-      return;
-    }
-
+  Future<void> _test() async {
     setState(() {
       _busy = true;
       _ok = null;
       _msg = null;
     });
-
-    await App.setServer(v);
-    StatusStore.instance.reset();
-    OwnerStore.instance.clear();
 
     final r = await App.api.ping();
     if (!mounted) return;
@@ -70,29 +44,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (r.ok) {
       StatusStore.instance.refresh();
+      OwnerStore.instance.clear();
       OwnerStore.instance.load();
-      showToast(context, kind: 'ok', title: 'Server saved', msg: App.hostLabel);
+      showToast(context, kind: 'ok', title: 'Connected', msg: App.hostLabel);
     } else {
       showToast(context, kind: 'err', title: 'Connection failed', msg: r.error);
     }
-  }
-
-  Future<void> _reset() async {
-    await App.clearServer();
-    StatusStore.instance.reset();
-    OwnerStore.instance.clear();
-    if (!mounted) return;
-    setState(() {
-      _url.text = App.server;
-      _ok = null;
-      _msg = null;
-    });
-    showToast(
-      context,
-      kind: 'info',
-      title: 'Reset',
-      msg: App.server.isEmpty ? 'Using the build-time default' : App.server,
-    );
   }
 
   @override
@@ -126,20 +83,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Text(
-                      'SERVER URL',
-                      style: TextStyle(
-                        fontSize: 11,
-                        letterSpacing: 1.4,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.muted,
-                      ),
+                    Row(
+                      children: <Widget>[
+                        const Expanded(
+                          child: Text(
+                            'SERVER · AUTO-CONNECTED',
+                            style: TextStyle(
+                              fontSize: 11,
+                              letterSpacing: 1.4,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.ok.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                                color: AppColors.ok.withOpacity(0.4)),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              Icon(Icons.bolt,
+                                  size: 12, color: AppColors.ok),
+                              SizedBox(width: 3),
+                              Text(
+                                'BUILT-IN',
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.8,
+                                  color: AppColors.ok,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     const Text(
-                      'This app is a native API client — the website is never '
-                      'opened inside it. Point the app at your live server and '
-                      'all 12 functions follow.',
+                      'The app is already connected. The server address is '
+                      'built into this APK, so there is nothing to set up — '
+                      'open the app and the 12 functions work straight away.',
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.5,
@@ -147,20 +137,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    TextField(
-                      controller: _url,
-                      keyboardType: TextInputType.url,
-                      autocorrect: false,
-                      enableSuggestions: false,
-                      style: const TextStyle(fontSize: 14),
-                      onChanged: (_) => setState(() {
-                        _ok = null;
-                        _msg = null;
-                      }),
-                      decoration: const InputDecoration(
-                        hintText: 'https://your-site.up.railway.app',
-                        prefixIcon: Icon(Icons.link,
-                            size: 18, color: AppColors.muted),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 13, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.28),
+                        borderRadius: BorderRadius.circular(13),
+                        border:
+                            Border.all(color: Colors.white.withOpacity(0.08)),
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          const Icon(Icons.link,
+                              size: 18, color: AppColors.cyan),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: SelectableText(
+                              App.server,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.text,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     if (_msg != null) ...<Widget>[
@@ -168,22 +170,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _resultBox(),
                     ],
                     const SizedBox(height: 16),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Save & test',
-                            icon: Icons.bolt,
-                            busy: _busy,
-                            onPressed: _busy ? null : _saveAndTest,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        GhostButton(
-                          label: 'Reset',
-                          onPressed: _busy ? null : _reset,
-                        ),
-                      ],
+                    PrimaryButton(
+                      label: 'Test connection',
+                      icon: Icons.wifi_tethering,
+                      busy: _busy,
+                      onPressed: _busy ? null : _test,
                     ),
                   ],
                 ),
@@ -198,22 +189,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SectionHeader(title: 'How it connects'),
                     _step(
                       '1',
-                      'Admin panel goes live',
-                      'You deploy / take the site live from the admin side — '
-                          'Railway, Render or your own domain.',
+                      'Zero setup',
+                      'The server URL is baked into the app at build time — '
+                          'no login or link is needed on first launch.',
                     ),
                     _step(
                       '2',
-                      'Paste that URL here',
-                      'Or bake it into the APK at build time with '
-                          '--dart-define=SERVER=https://…',
+                      'Connects automatically',
+                      'On every launch the app pings the server and loads the '
+                          'live controls from the admin panel.',
                     ),
                     _step(
                       '3',
-                      'App keeps working',
-                      'Every request carries the Origin header the server '
-                          'expects, so the API protection still blocks other '
-                          'websites while allowing this app.',
+                      'Admin panel stays in control',
+                      'Maintenance lock, branding, disabled tools and app '
+                          'updates are pushed from the panel in real time.',
                     ),
                   ],
                 ),
@@ -226,8 +216,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     const SectionHeader(title: 'Current device'),
-                    _kvRow('Saved URL', App.server.isEmpty ? '—' : App.server),
-                    _kvRow('Build default',
+                    _kvRow('Active URL', App.server.isEmpty ? '—' : App.server),
+                    _kvRow('Baked-in URL',
                         App.buildServer.isEmpty ? '—' : App.buildServer),
                     _kvRow('App version', 'v${App.appVersion}'),
                     _kvRow('Package', App.packageName),

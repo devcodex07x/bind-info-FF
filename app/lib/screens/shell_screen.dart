@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
+import '../core/remote_config.dart';
 import '../core/status.dart';
 import '../core/theme.dart';
 import '../widgets/glass.dart';
+import '../widgets/lock_overlay.dart';
+import '../widgets/update_dialog.dart';
 import 'about_screen.dart';
 import 'home_screen.dart';
 import 'settings_screen.dart';
@@ -46,6 +49,25 @@ class _ShellScreenState extends State<ShellScreen> {
     Nav.tab.addListener(_onTab);
     StatusStore.instance.start();
     OwnerStore.instance.load();
+    RemoteConfig.instance.addListener(_onRemote);
+    RemoteConfig.instance.start();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeUpdate());
+  }
+
+  void _onRemote() {
+    if (!mounted) return;
+    setState(() {}); // lock overlay / branding refresh live
+    _maybeUpdate();
+  }
+
+  void _maybeUpdate() {
+    final cfg = RemoteConfig.instance;
+    if (cfg.updateAvailable && !cfg.updateShown && mounted) {
+      // let the first frame paint before the dialog animates in
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showUpdateDialog(context);
+      });
+    }
   }
 
   void _onTab() {
@@ -57,12 +79,22 @@ class _ShellScreenState extends State<ShellScreen> {
   @override
   void dispose() {
     Nav.tab.removeListener(_onTab);
+    RemoteConfig.instance.removeListener(_onRemote);
+    RemoteConfig.instance.stop();
     StatusStore.instance.stop();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // live lock — flips the instant the admin enables maintenance
+    if (RemoteConfig.instance.locked) {
+      return const Scaffold(
+        backgroundColor: Color(0xFF060912),
+        body: LockOverlay(),
+      );
+    }
+
     return AmbientBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
@@ -183,133 +215,171 @@ class AppDrawer extends StatelessWidget {
     return Drawer(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            /* header ---------------------------------------------- */
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: GlassCard(
-                radius: 22,
-                strong: true,
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: <Widget>[
-                    const LogoMark(size: 46),
-                    const SizedBox(width: 13),
-                    Expanded(
-                      child: ListenableBuilder(
-                        listenable: OwnerStore.instance,
-                        builder: (BuildContext context, Widget? _) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              OwnerStore.instance.toolName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.text,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              App.hasServer
-                                  ? App.hostLabel
-                                  : 'No server configured',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.muted,
-                              ),
-                            ),
-                          ],
+      child: Container(
+        // solid glass panel — the drawer used to be fully transparent and
+        // looked empty; this gives it a real background without a BackdropFilter
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: <Color>[Color(0xFF0C1122), Color(0xFF080B16)],
+          ),
+          border: Border(
+            right: BorderSide(color: Color(0x1FFFFFFF)),
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: Color(0x99000000),
+              blurRadius: 24,
+              offset: Offset(6, 0),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              /* header ---------------------------------------------- */
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                child: GlassCard(
+                  radius: 22,
+                  strong: true,
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: <Widget>[
+                      const LogoMark(size: 46),
+                      const SizedBox(width: 13),
+                      Expanded(
+                        child: ListenableBuilder(
+                          listenable: Listenable.merge(<Listenable>[
+                            OwnerStore.instance,
+                            RemoteConfig.instance,
+                          ]),
+                          builder: (BuildContext context, Widget? _) {
+                            final remote = RemoteConfig.instance;
+                            final owner = OwnerStore.instance;
+                            final name = remote.ready
+                                ? remote.toolName
+                                : owner.toolName;
+                            final host = remote.ready
+                                ? remote.build
+                                : (App.hasServer
+                                    ? App.hostLabel
+                                    : 'No server configured');
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  App.hasServer
+                                      ? '${App.hostLabel} · build $host'
+                                      : 'No server configured',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.muted,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+
+              /* nav ------------------------------------------------- */
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  children: <Widget>[
+                    for (final item in _nav)
+                      _DrawerTile(
+                        icon: item.icon,
+                        activeIcon: item.activeIcon,
+                        label: item.label,
+                        selected: item.index == _current(context),
+                        onTap: () {
+                          Navigator.pop(context);
+                          Nav.go(item.index);
+                        },
+                      ),
+                    const SizedBox(height: 10),
+                    const Divider(),
+                    const SizedBox(height: 6),
+                    _DrawerTile(
+                      icon: Icons.dns_outlined,
+                      activeIcon: Icons.dns,
+                      label: 'Server & connection',
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.of(context).push(
+                          fadeRoute(const SettingsScreen()),
+                        );
+                      },
+                    ),
+                    _DrawerTile(
+                      icon: Icons.refresh,
+                      activeIcon: Icons.refresh,
+                      label: 'Refresh status',
+                      onTap: () {
+                        Navigator.pop(context);
+                        StatusStore.instance.refresh();
+                        RemoteConfig.instance.refresh();
+                        OwnerStore.instance.clear();
+                        OwnerStore.instance.load();
+                        showToast(
+                          context,
+                          kind: 'info',
+                          title: 'Refreshing',
+                          msg: 'Pinging ${App.hostLabel}',
+                        );
+                      },
                     ),
                   ],
                 ),
               ),
-            ),
 
-            /* nav ------------------------------------------------- */
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                children: <Widget>[
-                  for (final item in _nav)
-                    _DrawerTile(
-                      icon: item.icon,
-                      activeIcon: item.activeIcon,
-                      label: item.label,
-                      selected: item.index == _current(context),
-                      onTap: () {
-                        Navigator.pop(context);
-                        Nav.go(item.index);
-                      },
+              /* footer --------------------------------------------- */
+              const Padding(
+                padding: EdgeInsets.fromLTRB(18, 10, 18, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Divider(),
+                    SizedBox(height: 10),
+                    Text(
+                      'v${App.appVersion} · ${App.packageName}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF5C6480),
+                      ),
                     ),
-                  const SizedBox(height: 10),
-                  const Divider(),
-                  const SizedBox(height: 6),
-                  _DrawerTile(
-                    icon: Icons.dns_outlined,
-                    activeIcon: Icons.dns,
-                    label: 'Server & connection',
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.of(context).push(
-                        fadeRoute(const SettingsScreen()),
-                      );
-                    },
-                  ),
-                  _DrawerTile(
-                    icon: Icons.refresh,
-                    activeIcon: Icons.refresh,
-                    label: 'Refresh status',
-                    onTap: () {
-                      Navigator.pop(context);
-                      StatusStore.instance.refresh();
-                      OwnerStore.instance.clear();
-                      OwnerStore.instance.load();
-                      showToast(
-                        context,
-                        kind: 'info',
-                        title: 'Refreshing',
-                        msg: 'Pinging ${App.hostLabel}',
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            /* footer --------------------------------------------- */
-            const Padding(
-              padding: EdgeInsets.fromLTRB(18, 10, 18, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Divider(),
-                  SizedBox(height: 10),
-                  Text(
-                    'v${App.appVersion} · ${App.packageName}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF5C6480),
+                    SizedBox(height: 3),
+                    Text(
+                      'Native API client — the website is never opened inside the app.',
+                      style:
+                          TextStyle(fontSize: 11, color: Color(0xFF5C6480)),
                     ),
-                  ),
-                  SizedBox(height: 3),
-                  Text(
-                    'Native API client — the website is never opened inside the app.',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF5C6480)),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

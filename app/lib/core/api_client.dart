@@ -101,6 +101,10 @@ class ApiClient {
   /// health probe — always exempt from the origin guard
   Future<ApiResult> ping() => _send('GET', '/api/ping', withOrigin: false);
 
+  /// live control channel: branding, lock state, disabled tools, updates
+  Future<ApiResult> getConfig() =>
+      _send('GET', '/api/app-config', withOrigin: true);
+
   Future<ApiResult> _send(
     String method,
     String path, {

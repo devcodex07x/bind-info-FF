@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
+import '../core/remote_config.dart';
 import '../core/theme.dart';
 import '../core/tools.dart';
 import '../widgets/glass.dart';
@@ -26,7 +27,13 @@ class _ToolsScreenState extends State<ToolsScreen> {
   void initState() {
     super.initState();
     Nav.pendingTool.addListener(_onPending);
+    RemoteConfig.instance.addListener(_onRemote);
     WidgetsBinding.instance.addPostFrameCallback((_) => _onPending());
+  }
+
+  void _onRemote() {
+    // live lock/unlock from the admin panel
+    if (mounted) setState(() {});
   }
 
   void _onPending() {
@@ -34,6 +41,15 @@ class _ToolsScreenState extends State<ToolsScreen> {
     if (id == null) return;
     Nav.pendingTool.value = null;
     if (toolById(id) == null) return;
+    if (RemoteConfig.instance.isToolDisabled(id)) {
+      showToast(
+        context,
+        kind: 'warn',
+        title: 'Locked',
+        msg: 'This function has been disabled by the administrator',
+      );
+      return;
+    }
     setState(() => _selected = id);
     // make sure the rail chip is visible
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -48,6 +64,7 @@ class _ToolsScreenState extends State<ToolsScreen> {
   @override
   void dispose() {
     Nav.pendingTool.removeListener(_onPending);
+    RemoteConfig.instance.removeListener(_onRemote);
     super.dispose();
   }
 
@@ -60,12 +77,26 @@ class _ToolsScreenState extends State<ToolsScreen> {
   }
 
   void _select(String id) {
+    // admin locked this tool from the panel — reflect it instantly
+    if (RemoteConfig.instance.isToolDisabled(id)) {
+      showToast(
+        context,
+        kind: 'warn',
+        title: 'Locked',
+        msg: 'This function has been disabled by the administrator',
+      );
+      return;
+    }
     setState(() => _selected = id);
   }
 
   @override
   Widget build(BuildContext context) {
     final groups = toolGroups();
+    // drop the selection when the admin disables the open tool (live)
+    if (_selected != null && RemoteConfig.instance.isToolDisabled(_selected!)) {
+      _selected = null;
+    }
     final selected = _selected == null ? null : toolById(_selected!);
 
     return Column(
@@ -246,6 +277,35 @@ class _ToolChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = toneColor(tool.tone);
+    final locked = RemoteConfig.instance.isToolDisabled(tool.id);
+    if (locked) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.03),
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: Colors.white.withOpacity(0.06)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const Icon(Icons.lock_outline,
+                size: 14, color: Color(0xFF5C6480)),
+            const SizedBox(width: 7),
+            Text(
+              tool.title,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF5C6480),
+                decoration: TextDecoration.lineThrough,
+                decorationColor: Color(0xFF5C6480),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Material(
       color: Colors.transparent,
       child: InkWell(

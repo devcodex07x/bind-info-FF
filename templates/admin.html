@@ -74,6 +74,7 @@
     <button class="atab" data-tab="brand"><svg class="ico"><use href="#ic-star"/></svg> Branding</button>
     <button class="atab" data-tab="theme"><svg class="ico"><use href="#ic-palette"/></svg> Appearance</button>
     <button class="atab" data-tab="tools"><svg class="ico"><use href="#ic-tools"/></svg> Tools</button>
+    <button class="atab" data-tab="app"><svg class="ico"><use href="#ic-rocket"/></svg> App control</button>
     <button class="atab" data-tab="security"><svg class="ico"><use href="#ic-shield"/></svg> Security</button>
     <button class="atab" data-tab="maint"><svg class="ico"><use href="#ic-wrench"/></svg> Maintenance</button>
     <button class="atab" data-tab="account"><svg class="ico"><use href="#ic-key"/></svg> Account</button>
@@ -189,6 +190,80 @@
             <span class="sw-track"><span class="sw-knob"></span></span>
           </label>
           {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {# ---------------------------------------------------- APP CONTROL #}
+    <section class="apanel" data-panel="app">
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-rocket"/></svg> Online update <small class="muted">pushed to every installed app in real time</small></h3>
+        <p class="muted">The app checks <code>/api/app-config</code> every few seconds. When a newer version is published here, installed apps show an animated update dialog — <b>no rebuild, no restart</b>. The APK URL should point to a downloadable <code>.apk</code> (GitHub release, Drive, etc.).</p>
+        <div class="form-grid">
+          <div class="field full">
+            <label class="field-label">Update channel</label>
+            <label class="trow big">
+              <span class="ti-body"><b>Publish update to apps</b><small>Apps start prompting as soon as you save</small></span>
+              <input type="checkbox" class="switch" id="c_appupd_enabled" {% if cfg.app_update.enabled %}checked{% endif %}>
+              <span class="sw-track"><span class="sw-knob"></span></span>
+            </label>
+          </div>
+          <div class="field">
+            <label class="field-label" for="c_appupd_version">New version <span class="req">*</span></label>
+            <input class="input" id="c_appupd_version" placeholder="1.1.0" value="{{ cfg.app_update.version }}">
+            <span class="field-hint">Must be higher than the installed version.</span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="c_appupd_force">Behaviour</label>
+            <label class="trow">
+              <span class="ti-body"><b>Force update</b><small>User cannot dismiss the dialog</small></span>
+              <input type="checkbox" class="switch" id="c_appupd_force" {% if cfg.app_update.force %}checked{% endif %}>
+              <span class="sw-track"><span class="sw-knob"></span></span>
+            </label>
+          </div>
+          <div class="field full">
+            <label class="field-label" for="c_appupd_url">APK download URL <span class="req">*</span></label>
+            <input class="input" id="c_appupd_url" placeholder="https://github.com/you/repo/releases/download/v1.1.0/app-release.apk" value="{{ cfg.app_update.url }}">
+          </div>
+          <div class="field full">
+            <label class="field-label" for="c_appupd_msg">What's new message</label>
+            <textarea class="input" id="c_appupd_msg" rows="3" placeholder="• Faster tools&#10;• Bug fixes">{{ cfg.app_update.message }}</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <span class="form-note">Press <b>Save changes</b> to publish.</span>
+        </div>
+      </div>
+
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-lock"/></svg> App lock (maintenance)</h3>
+        <p class="muted">Same switch as the Maintenance tab — the website shows the 503 page and the app shows its animated lock screen, both instantly.</p>
+        <div class="form-grid">
+          <div class="field full">
+            <label class="trow big">
+              <span class="ti-body"><b>Lock website + app</b><small>Every screen on both sides locks until you unlock</small></span>
+              <input type="checkbox" class="switch" id="c_app_lock" {% if cfg.maintenance.enabled %}checked{% endif %}>
+              <span class="sw-track"><span class="sw-knob"></span></span>
+            </label>
+          </div>
+          <div class="field full">
+            <label class="field-label" for="c_app_lock_msg">Lock screen message</label>
+            <textarea class="input" id="c_app_lock_msg" rows="2">{{ cfg.maintenance.message }}</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <span class="form-note">Mirrors the Maintenance tab — save once, both apply.</span>
+        </div>
+      </div>
+
+      <div class="glass panel-box">
+        <h3><svg class="ico"><use href="#ic-mark"/></svg> Live branding</h3>
+        <p class="muted">Name, logo text and developer card the app shows — edited in the Branding tab and reflected in the app within seconds.</p>
+        <div class="kv-grid">
+          <div class="kv"><small>App title</small><b class="hl">{{ cfg.tool_name }}</b></div>
+          <div class="kv"><small>Developer</small><b>{{ cfg.developer }}</b></div>
+          <div class="kv"><small>Telegram</small><b>{{ cfg.telegram_label }}</b></div>
+          <div class="kv"><small>Version label</small><b>{{ cfg.version_label }} · {{ cfg.build }}</b></div>
         </div>
       </div>
     </section>
