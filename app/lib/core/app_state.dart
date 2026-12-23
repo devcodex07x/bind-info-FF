@@ -29,11 +29,10 @@ class App {
 
   static Future<void> load() async {
     prefs = await SharedPreferences.getInstance();
-    var saved = prefs?.getString('server_url') ?? '';
-    if (saved.trim().isEmpty) {
-      saved = defineServer.isNotEmpty ? defineServer : buildServer;
-    }
-    server = normalise(saved);
+    // always use the URL baked into the APK (server_config.dart) or the
+    // --dart-define=SERVER override — no manual setup, no stale saved value
+    final url = defineServer.isNotEmpty ? defineServer : buildServer;
+    server = normalise(url);
     api = ApiClient(server);
   }
 

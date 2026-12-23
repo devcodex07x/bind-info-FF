@@ -5,9 +5,9 @@
    needed. Settings still allows an override for local testing, but the
    value here is what every install uses by default.
 
-   Local test  : http://10.122.178.165:8099
+   Local test  : http://127.0.0.1:8099
    Railway     : https://your-service.up.railway.app
    Render      : https://your-service.onrender.com
    ========================================================================== */
 
-const String kServerUrl = 'http://10.122.178.165:8099';
+const String kServerUrl = 'http://127.0.0.1:8099';
